@@ -127,6 +127,8 @@ select {
   font-size: .9rem;
 }
 
+.preview-link { color: var(--text-dim); font-size: .85rem; margin-bottom: 24px; }
+
 /* Results */
 .result-card {
   background: var(--surface);

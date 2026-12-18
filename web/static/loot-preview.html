@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Division 2 — Targeted Loot Preview</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px; }
+    .top {
+      display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 28px;
+    }
+    .top h1 { font-size: 1.3rem; letter-spacing: .04em; color: var(--accent); }
+    .top .date { color: var(--text-dim); font-size: .9rem; }
+    .top .spacer { flex: 1; }
+    .top a.link, .top button { font-size: .85rem; }
+
+    .map-section { margin-bottom: 36px; }
+    .map-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .map-head h2 { font-size: 1.05rem; }
+    .map-badge {
+      background: var(--accent); color: #111; font-size: .72rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 3px; text-transform: uppercase;
+    }
+    .map-head .scanned { color: var(--text-dim); font-size: .8rem; margin-left: auto; }
+
+    .loot-grid {
+      display: grid; gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    }
+    .loot-card {
+      display: flex; gap: 12px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 3px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; transition: border-color .15s, transform .1s;
+    }
+    .loot-card:hover { transform: translateY(-1px); border-color: var(--accent-dim); }
+    .loot-icon {
+      width: 52px; height: 52px; flex: none; object-fit: contain;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 3px;
+    }
+    .loot-icon.missing { visibility: hidden; }
+    .loot-info { min-width: 0; flex: 1; }
+    .loc-name {
+      font-size: .78rem; color: var(--text-dim); text-transform: uppercase;
+      letter-spacing: .03em; display: flex; align-items: center; gap: 6px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .marker {
+      background: var(--border); color: var(--text); font-size: .68rem; font-weight: 700;
+      border-radius: 3px; padding: 0 5px; line-height: 1.5;
+    }
+    .loot-name {
+      font-size: 1rem; font-weight: 600; margin: 2px 0 5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .loot-meta { display: flex; align-items: center; gap: 8px; font-size: .76rem; }
+    .group { color: var(--text-dim); text-transform: capitalize; }
+    .score { margin-left: auto; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+    .badge {
+      font-size: .68rem; font-weight: 700; text-transform: uppercase;
+      padding: 1px 7px; border-radius: 10px; letter-spacing: .03em;
+    }
+    /* status colours, also drive the card's left border */
+    .s-candidate { border-left-color: var(--success); }
+    .s-candidate .badge { background: rgba(82,183,136,.18); color: var(--success); }
+    .s-review { border-left-color: var(--accent); }
+    .s-review .badge { background: rgba(232,176,75,.18); color: var(--accent); }
+    .s-ambiguous { border-left-color: #b07be0; }
+    .s-ambiguous .badge { background: rgba(176,123,224,.18); color: #c79bec; }
+    .s-unknown { border-left-color: var(--text-dim); opacity: .72; }
+    .s-unknown .badge { background: rgba(122,128,153,.18); color: var(--text-dim); }
+
+    .notice { color: var(--text-dim); margin-top: 60px; text-align: center; }
+    .notice a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>Targeted Loot</h1>
+      <span class="date" id="date"></span>
+      <span class="spacer"></span>
+      <button id="refresh" class="secondary">Refresh</button>
+      <a class="link" href="/">Scanner →</a>
+    </div>
+    <div id="content"></div>
+  </div>
+
+  <script>
+    const MAP_ORDER = ['dc', 'ny', 'bk', 'cp'];
+    const content = document.getElementById('content');
+    const dateEl = document.getElementById('date');
+    document.getElementById('refresh').addEventListener('click', load);
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function markerKey(m) {
+      return /^\d+$/.test(m) ? parseInt(m, 10) : 1000 + String(m).charCodeAt(0);
+    }
+
+    function card(name, loc) {
+      const status = loc.status || 'unknown';
+      const score = ((loc.score || 0) * 100).toFixed(1);
+      const icon = loc.asset
+        ? `<img class="loot-icon" src="${esc(loc.asset)}" alt="" loading="lazy"
+             onerror="this.classList.add('missing')">`
+        : `<div class="loot-icon missing"></div>`;
+      return `
+        <div class="loot-card s-${esc(status)}">
+          ${icon}
+          <div class="loot-info">
+            <div class="loc-name" title="${esc(name)}">
+              <span>${esc(name)}</span><span class="marker">${esc(loc.marker)}</span>
+            </div>
+            <div class="loot-name" title="${esc(loc.loot)}">${esc(loc.loot) || '—'}</div>
+            <div class="loot-meta">
+              <span class="group">${esc(loc.group)}</span>
+              <span class="badge">${esc(status)}</span>
+              <span class="score">${score}%</span>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function section(mapData) {
+      const entries = Object.entries(mapData.locations || {})
+        .sort((a, b) => markerKey(a[1].marker) - markerKey(b[1].marker) || a[0].localeCompare(b[0]));
+      const when = mapData.scannedAt
+        ? new Date(mapData.scannedAt).toLocaleString() : '';
+      return `
+        <section class="map-section">
+          <div class="map-head">
+            <span class="map-badge">${esc(mapData.map)}</span>
+            <h2>${esc(mapData.name)}</h2>
+            <span class="scanned">${entries.length} locations · scanned ${esc(when)}</span>
+          </div>
+          <div class="loot-grid">${entries.map(([n, l]) => card(n, l)).join('')}</div>
+        </section>`;
+    }
+
+    function render(data) {
+      dateEl.textContent = data.date ? `— ${data.date}` : '';
+      const maps = data.maps || {};
+      const keys = Object.keys(maps).sort(
+        (a, b) => (MAP_ORDER.indexOf(a) + 1 || 99) - (MAP_ORDER.indexOf(b) + 1 || 99));
+      if (!keys.length) {
+        content.innerHTML = `<p class="notice">No loot scanned yet.
+          Head to the <a href="/">Scanner</a> and upload a map screenshot.</p>`;
+        return;
+      }
+      content.innerHTML = keys.map(k => section(maps[k])).join('');
+    }
+
+    async function load() {
+      try {
+        const res = await fetch('/api/loot', { headers: { Accept: 'application/json' } });
+        if (res.status === 401) {
+          content.innerHTML = `<p class="notice">Please <a href="/">sign in</a>
+            to view the stored loot.</p>`;
+          return;
+        }
+        if (!res.ok) {
+          content.innerHTML = `<p class="notice">Could not load loot (HTTP ${res.status}).</p>`;
+          return;
+        }
+        render(await res.json());
+      } catch (e) {
+        content.innerHTML = `<p class="notice">Network error loading loot.</p>`;
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>

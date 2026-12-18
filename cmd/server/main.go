@@ -35,6 +35,7 @@ func main() {
 	// /assets/division2/<group>/<icon>.png) are served from the vendored
 	// asset library so the URLs resolve without hitting the sidecar.
 	mux.Handle("/assets/", http.StripPrefix("/assets/", http.FileServer(http.Dir(cfg.AssetsDir()))))
+	mux.Handle("GET /loot-preview", web.Page("loot-preview.html"))
 	mux.Handle("/", web.Handler())
 
 	source := "environment"

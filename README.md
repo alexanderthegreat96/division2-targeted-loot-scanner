@@ -879,6 +879,12 @@ The loot icon images referenced by `asset` URLs in results.
 
 The embedded web UI (login + drag-and-drop scanning + results table).
 
+### `GET /loot-preview`
+
+A read-only web page that renders the latest stored loot (`GET /api/loot`) as
+per-map grids of cards — each with the loot icon, location name, loot name,
+a status badge, and the match score. Requires a signed-in session.
+
 ## Daily loot storage format
 
 Each successful scan is distilled and written to
