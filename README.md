@@ -17,6 +17,10 @@ the loot icon images.
 
 ![admin-ui](admin.png)
 
+## Preview Targeted Loot Web UI
+
+![targeted-loot-ui](loot.png)
+
 ## Preview API Output
 
 A real `GET /api/loot` response — one day's targeted loot across all four
