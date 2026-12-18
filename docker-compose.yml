@@ -1,0 +1,78 @@
+# Two services:
+#   api       the Go HTTP API (auth, scanning, daily loot storage, icon assets)
+#   sidecar   the Python scan engine (OpenCV/numpy), internal-only
+#
+# Config reaches the api through env_file (.env) and the environment overrides
+# below; the Go side reads the process environment first, so these win.
+
+# Declared explicitly so `down`, `--rmi local` and `--volumes` stay scoped to
+# this project's label and can never touch another stack on the same daemon.
+name: div2-targeted-loot
+
+services:
+  api:
+    container_name: div2-api
+    build:
+      context: .
+      dockerfile: ./Dockerfile.api
+      args:
+        VERSION: ${VERSION:-dev}
+    ports:
+      - "${DIV2_PORT:-8080}:8080"
+    # Optional: supply credentials etc. from a local .env without baking them in.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Container-internal wiring (not user-facing config).
+      - DIV2_HOST=0.0.0.0
+      - DIV2_PORT=8080
+      - DIV2_SIDECAR_ADDR=sidecar:8820
+      - DIV2_DATA_DIR=/app/data
+      - DIV2_ASSETS_DIR=/app/sidecar/assets
+    volumes:
+      # Loot icon images served at /assets/ (mounted read-only like the models).
+      - ./sidecar/assets:/app/sidecar/assets:ro
+      # Daily loot JSON files, persisted across restarts.
+      - loot-data:/app/data
+    depends_on:
+      sidecar:
+        condition: service_healthy
+    networks:
+      - div2-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  sidecar:
+    container_name: div2-sidecar
+    build:
+      context: .
+      dockerfile: ./Dockerfile.python
+    environment:
+      - LOG_LEVEL=INFO
+    # Internal only: the api is the only caller and the endpoint is unauthenticated.
+    expose:
+      - "8820"
+    networks:
+      - div2-network
+    restart: unless-stopped
+    healthcheck:
+      # /health is 503 until the engine loads, so the api waits for a scanner
+      # that is actually ready rather than a port that is merely open.
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8820/health').status==200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+networks:
+  div2-network:
+    driver: bridge
+
+volumes:
+  loot-data:

@@ -1,0 +1,7 @@
+.git
+.env
+data
+*.exe
+/server
+sidecar/engine/data/.cache
+**/__pycache__

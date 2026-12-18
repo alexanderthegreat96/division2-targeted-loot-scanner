@@ -1,0 +1,1216 @@
+{
+  "weapon_talents": [
+    {
+      "id": "accurate",
+      "name": "Accurate",
+      "icon": "/assets/division2/weapon_talents/accurate.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "allegro",
+      "name": "Allegro",
+      "icon": "/assets/division2/weapon_talents/allegro.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "backandforth",
+      "name": "Backandforth",
+      "icon": "/assets/division2/weapon_talents/backandforth.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "behindyou",
+      "name": "Behindyou",
+      "icon": "/assets/division2/weapon_talents/behindyou.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "blossomharvest",
+      "name": "Blossomharvest",
+      "icon": "/assets/division2/weapon_talents/blossomharvest.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "boomerang",
+      "name": "Boomerang",
+      "icon": "/assets/division2/weapon_talents/boomerang.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "brazen",
+      "name": "Brazen",
+      "icon": "/assets/division2/weapon_talents/brazen.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "breadbasket",
+      "name": "Breadbasket",
+      "icon": "/assets/division2/weapon_talents/breadbasket.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "closepersonal",
+      "name": "Close & Personal",
+      "icon": "/assets/division2/weapon_talents/closepersonal.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "determined",
+      "name": "Determined",
+      "icon": "/assets/division2/weapon_talents/determined.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "extra",
+      "name": "Extra",
+      "icon": "/assets/division2/weapon_talents/extra.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "eyeless",
+      "name": "Eyeless",
+      "icon": "/assets/division2/weapon_talents/eyeless.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "fasthands",
+      "name": "Fast Hands",
+      "icon": "/assets/division2/weapon_talents/fasthands.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "finisher",
+      "name": "Finisher",
+      "icon": "/assets/division2/weapon_talents/finisher.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "firstblood",
+      "name": "Firstblood",
+      "icon": "/assets/division2/weapon_talents/firstblood.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "flatline",
+      "name": "Flatline",
+      "icon": "/assets/division2/weapon_talents/flatline.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "frenzy",
+      "name": "Frenzy",
+      "icon": "/assets/division2/weapon_talents/frenzy.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "futureperfect",
+      "name": "Future Perfect",
+      "icon": "/assets/division2/weapon_talents/futureperfect.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "ignited",
+      "name": "Ignited",
+      "icon": "/assets/division2/weapon_talents/ignited.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "immobilize",
+      "name": "Immobilize",
+      "icon": "/assets/division2/weapon_talents/immobilize.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "insync",
+      "name": "In Sync",
+      "icon": "/assets/division2/weapon_talents/insync.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "jazzhands",
+      "name": "Jazzhands",
+      "icon": "/assets/division2/weapon_talents/jazzhands.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "killer",
+      "name": "Killer",
+      "icon": "/assets/division2/weapon_talents/killer.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "luckyshot",
+      "name": "Luckyshot",
+      "icon": "/assets/division2/weapon_talents/luckyshot.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "measured",
+      "name": "Measured",
+      "icon": "/assets/division2/weapon_talents/measured.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "naked",
+      "name": "Naked",
+      "icon": "/assets/division2/weapon_talents/naked.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "nearsighted",
+      "name": "Nearsighted",
+      "icon": "/assets/division2/weapon_talents/nearsighted.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "onempty",
+      "name": "Onempty",
+      "icon": "/assets/division2/weapon_talents/onempty.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "optimist",
+      "name": "Optimist",
+      "icon": "/assets/division2/weapon_talents/optimist.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "optimized",
+      "name": "Optimized",
+      "icon": "/assets/division2/weapon_talents/optimized.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "outsider",
+      "name": "Outsider",
+      "icon": "/assets/division2/weapon_talents/outsider.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "overflowing",
+      "name": "Overflowing",
+      "icon": "/assets/division2/weapon_talents/overflowing.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "overwhelm",
+      "name": "Overwhelm",
+      "icon": "/assets/division2/weapon_talents/overwhelm.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "perpetuation",
+      "name": "Perpetuation",
+      "icon": "/assets/division2/weapon_talents/perpetuation.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "precisionstrike",
+      "name": "Precisionstrike",
+      "icon": "/assets/division2/weapon_talents/precisionstrike.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "preservation",
+      "name": "Preservation",
+      "icon": "/assets/division2/weapon_talents/preservation.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "pressurepoint",
+      "name": "Pressurepoint",
+      "icon": "/assets/division2/weapon_talents/pressurepoint.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "pummel",
+      "name": "Pummel",
+      "icon": "/assets/division2/weapon_talents/pummel.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "pumpedup",
+      "name": "Pumpedup",
+      "icon": "/assets/division2/weapon_talents/pumpedup.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "ranger",
+      "name": "Ranger",
+      "icon": "/assets/division2/weapon_talents/ranger.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "reformation",
+      "name": "Reformation",
+      "icon": "/assets/division2/weapon_talents/reformation.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "rifleman",
+      "name": "Rifleman",
+      "icon": "/assets/division2/weapon_talents/rifleman.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "sadist",
+      "name": "Sadist",
+      "icon": "/assets/division2/weapon_talents/sadist.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "salvage",
+      "name": "Salvage",
+      "icon": "/assets/division2/weapon_talents/salvage.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "shotgun",
+      "name": "Shotgun",
+      "icon": "/assets/division2/weapon_talents/shotgun.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "sledgehammer",
+      "name": "Sledgehammer",
+      "icon": "/assets/division2/weapon_talents/sledgehammer.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "softspot",
+      "name": "Softspot",
+      "icon": "/assets/division2/weapon_talents/softspot.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "spike",
+      "name": "Spike",
+      "icon": "/assets/division2/weapon_talents/spike.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "stabilize",
+      "name": "Stabilize",
+      "icon": "/assets/division2/weapon_talents/stabilize.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "steadyhanded",
+      "name": "Steadyhanded",
+      "icon": "/assets/division2/weapon_talents/steadyhanded.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "strained",
+      "name": "Strained",
+      "icon": "/assets/division2/weapon_talents/strained.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "streamline",
+      "name": "Streamline",
+      "icon": "/assets/division2/weapon_talents/streamline.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "thunderstrike",
+      "name": "Thunderstrike",
+      "icon": "/assets/division2/weapon_talents/thunderstrike.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "unhinged",
+      "name": "Unhinged",
+      "icon": "/assets/division2/weapon_talents/unhinged.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "unwavering",
+      "name": "Unwavering",
+      "icon": "/assets/division2/weapon_talents/unwavering.png",
+      "type": "weapon_talent"
+    },
+    {
+      "id": "vindictive",
+      "name": "Vindictive",
+      "icon": "/assets/division2/weapon_talents/vindictive.png",
+      "type": "weapon_talent"
+    }
+  ],
+  "gear_talents": [
+    {
+      "id": "adrenalinerush",
+      "name": "Adrenaline Rush",
+      "icon": "/assets/division2/gear_talents/adrenalinerush.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "bewildered",
+      "name": "Bewildered",
+      "icon": "/assets/division2/gear_talents/bewildered.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "bloodsucker",
+      "name": "Bloodsucker",
+      "icon": "/assets/division2/gear_talents/bloodsucker.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "braced",
+      "name": "Braced",
+      "icon": "/assets/division2/gear_talents/braced.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "calculated",
+      "name": "Calculated",
+      "icon": "/assets/division2/gear_talents/calculated.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "clutch",
+      "name": "Clutch",
+      "icon": "/assets/division2/gear_talents/clutch.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "combinedarms",
+      "name": "Combinedarms",
+      "icon": "/assets/division2/gear_talents/combinedarms.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "companion",
+      "name": "Companion",
+      "icon": "/assets/division2/gear_talents/companion.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "composure",
+      "name": "Composure",
+      "icon": "/assets/division2/gear_talents/composure.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "concussion",
+      "name": "Concussion",
+      "icon": "/assets/division2/gear_talents/concussion.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "creepingdeath",
+      "name": "Creepingdeath",
+      "icon": "/assets/division2/gear_talents/creepingdeath.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "efficient",
+      "name": "Efficient",
+      "icon": "/assets/division2/gear_talents/efficient.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "empathicresolve",
+      "name": "Empathicresolve",
+      "icon": "/assets/division2/gear_talents/empathicresolve.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "energize",
+      "name": "Energize",
+      "icon": "/assets/division2/gear_talents/energize.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "entrench",
+      "name": "Entrench",
+      "icon": "/assets/division2/gear_talents/entrench.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "explosivedelivery",
+      "name": "Explosivedelivery",
+      "icon": "/assets/division2/gear_talents/explosivedelivery.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "fireworksshow",
+      "name": "Fireworksshow",
+      "icon": "/assets/division2/gear_talents/fireworksshow.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "flurry",
+      "name": "Flurry",
+      "icon": "/assets/division2/gear_talents/flurry.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "focus",
+      "name": "Focus",
+      "icon": "/assets/division2/gear_talents/focus.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "galvanize",
+      "name": "Galvanize",
+      "icon": "/assets/division2/gear_talents/galvanize.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "glasscannon",
+      "name": "Glass Cannon",
+      "icon": "/assets/division2/gear_talents/glasscannon.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "gunslinger",
+      "name": "Gunslinger",
+      "icon": "/assets/division2/gear_talents/gunslinger.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "headhunter",
+      "name": "Headhunter",
+      "icon": "/assets/division2/gear_talents/headhunter.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "intimidate",
+      "name": "Intimidate",
+      "icon": "/assets/division2/gear_talents/intimidate.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "kineticmomentum",
+      "name": "Kinetic Momentum",
+      "icon": "/assets/division2/gear_talents/kineticmomentum.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "leadership",
+      "name": "Leadership",
+      "icon": "/assets/division2/gear_talents/leadership.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "madbomber",
+      "name": "Madbomber",
+      "icon": "/assets/division2/gear_talents/madbomber.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "obliterate",
+      "name": "Obliterate",
+      "icon": "/assets/division2/gear_talents/obliterate.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "opportunistic",
+      "name": "Opportunistic",
+      "icon": "/assets/division2/gear_talents/opportunistic.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "overclock",
+      "name": "Overclock",
+      "icon": "/assets/division2/gear_talents/overclock.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "overwatch",
+      "name": "Overwatch",
+      "icon": "/assets/division2/gear_talents/overwatch.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "protectedreload",
+      "name": "Protectedreload",
+      "icon": "/assets/division2/gear_talents/protectedreload.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "protector",
+      "name": "Protector",
+      "icon": "/assets/division2/gear_talents/protector.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "reassigned",
+      "name": "Reassigned",
+      "icon": "/assets/division2/gear_talents/reassigned.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "safeguard",
+      "name": "Safeguard",
+      "icon": "/assets/division2/gear_talents/safeguard.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "shockandawe",
+      "name": "Shockandawe",
+      "icon": "/assets/division2/gear_talents/shockandawe.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "skilled",
+      "name": "Skilled",
+      "icon": "/assets/division2/gear_talents/skilled.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "spark",
+      "name": "Spark",
+      "icon": "/assets/division2/gear_talents/spark.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "spotter",
+      "name": "Spotter",
+      "icon": "/assets/division2/gear_talents/spotter.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "tagteam",
+      "name": "Tagteam",
+      "icon": "/assets/division2/gear_talents/tagteam.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "tamperproof",
+      "name": "Tamperproof",
+      "icon": "/assets/division2/gear_talents/tamperproof.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "techsupport",
+      "name": "Techsupport",
+      "icon": "/assets/division2/gear_talents/techsupport.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "trauma",
+      "name": "Trauma",
+      "icon": "/assets/division2/gear_talents/trauma.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "unbreakable",
+      "name": "Unbreakable",
+      "icon": "/assets/division2/gear_talents/unbreakable.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "unstoppableforce",
+      "name": "Unstoppableforce",
+      "icon": "/assets/division2/gear_talents/unstoppableforce.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "vanguard",
+      "name": "Vanguard",
+      "icon": "/assets/division2/gear_talents/vanguard.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "versatile",
+      "name": "Versatile",
+      "icon": "/assets/division2/gear_talents/versatile.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "vigilance",
+      "name": "Vigilance",
+      "icon": "/assets/division2/gear_talents/vigilance.png",
+      "type": "gear_talent"
+    },
+    {
+      "id": "wicked",
+      "name": "Wicked",
+      "icon": "/assets/division2/gear_talents/wicked.png",
+      "type": "gear_talent"
+    }
+  ],
+  "augments": [
+    {
+      "id": "amalgam",
+      "name": "Amalgam",
+      "icon": "/assets/division2/augments/amalgam.png",
+      "type": "augment"
+    },
+    {
+      "id": "anomaly",
+      "name": "Anomaly",
+      "icon": "/assets/division2/augments/anomaly.png",
+      "type": "augment"
+    },
+    {
+      "id": "atomize",
+      "name": "Atomize",
+      "icon": "/assets/division2/augments/atomize.png",
+      "type": "augment"
+    },
+    {
+      "id": "echo",
+      "name": "Echo",
+      "icon": "/assets/division2/augments/echo.png",
+      "type": "augment"
+    },
+    {
+      "id": "effiency",
+      "name": "Efficiency",
+      "icon": "/assets/division2/augments/effiency.png",
+      "type": "augment"
+    },
+    {
+      "id": "entropy",
+      "name": "Entropy",
+      "icon": "/assets/division2/augments/entropy.png",
+      "type": "augment"
+    },
+    {
+      "id": "paradox",
+      "name": "Paradox",
+      "icon": "/assets/division2/augments/paradox.png",
+      "type": "augment"
+    },
+    {
+      "id": "quantum",
+      "name": "Quantum",
+      "icon": "/assets/division2/augments/quantum.png",
+      "type": "augment"
+    },
+    {
+      "id": "synesthesia",
+      "name": "Synesthesia",
+      "icon": "/assets/division2/augments/synesthesia.png",
+      "type": "augment"
+    },
+    {
+      "id": "trapper",
+      "name": "Trapper",
+      "icon": "/assets/division2/augments/trapper.png",
+      "type": "augment"
+    },
+    {
+      "id": "prototype",
+      "name": "Prototype",
+      "icon": "/assets/division2/augments/prototype.png",
+      "type": "prototype"
+    },
+    {
+      "id": "prototype_cores",
+      "name": "Prototype Cores",
+      "icon": "/assets/division2/augments/prototype-cores.png",
+      "type": "prototype_material"
+    }
+  ],
+  "brandsets": [
+    {
+      "id": "511tactical",
+      "name": "5.11 Tactical",
+      "icon": "/assets/division2/brandsets/511tactical.png",
+      "type": "brandset"
+    },
+    {
+      "id": "airaldiholdings",
+      "name": "Airaldiholdings",
+      "icon": "/assets/division2/brandsets/airaldiholdings.png",
+      "type": "brandset"
+    },
+    {
+      "id": "alpssummitarmaments",
+      "name": "Alpssummitarmaments",
+      "icon": "/assets/division2/brandsets/alpssummitarmaments.png",
+      "type": "brandset"
+    },
+    {
+      "id": "badgertuff",
+      "name": "Badgertuff",
+      "icon": "/assets/division2/brandsets/badgertuff.png",
+      "type": "brandset"
+    },
+    {
+      "id": "belstonearmory",
+      "name": "Belstonearmory",
+      "icon": "/assets/division2/brandsets/belstonearmory.png",
+      "type": "brandset"
+    },
+    {
+      "id": "brazosdearcabuz",
+      "name": "Brazosdearcabuz",
+      "icon": "/assets/division2/brandsets/brazosdearcabuz.png",
+      "type": "brandset"
+    },
+    {
+      "id": "ceskavyrobasro",
+      "name": "Česká Výroba s.r.o.",
+      "icon": "/assets/division2/brandsets/ceskavyrobasro.png",
+      "type": "brandset"
+    },
+    {
+      "id": "chinalightindustriescorporation",
+      "name": "Chinalightindustriescorporation",
+      "icon": "/assets/division2/brandsets/chinalightindustriescorporation.png",
+      "type": "brandset"
+    },
+    {
+      "id": "douglasharding",
+      "name": "Douglasharding",
+      "icon": "/assets/division2/brandsets/douglasharding.png",
+      "type": "brandset"
+    },
+    {
+      "id": "edelweissgpz",
+      "name": "Edelweiss GPz",
+      "icon": "/assets/division2/brandsets/edelweissgpz.png",
+      "type": "brandset"
+    },
+    {
+      "id": "electrique",
+      "name": "Electrique",
+      "icon": "/assets/division2/brandsets/electrique.png",
+      "type": "brandset"
+    },
+    {
+      "id": "empressinternational",
+      "name": "Empressinternational",
+      "icon": "/assets/division2/brandsets/empressinternational.png",
+      "type": "brandset"
+    },
+    {
+      "id": "fenrisgroupab",
+      "name": "Fenris Group AB",
+      "icon": "/assets/division2/brandsets/fenrisgroupab.png",
+      "type": "brandset"
+    },
+    {
+      "id": "gilaguard",
+      "name": "Gilaguard",
+      "icon": "/assets/division2/brandsets/gilaguard.png",
+      "type": "brandset"
+    },
+    {
+      "id": "golangearltd",
+      "name": "Golangearltd",
+      "icon": "/assets/division2/brandsets/golangearltd.png",
+      "type": "brandset"
+    },
+    {
+      "id": "gruposombrasa",
+      "name": "Grupo Sombra S.A.",
+      "icon": "/assets/division2/brandsets/gruposombrasa.png",
+      "type": "brandset"
+    },
+    {
+      "id": "habsburgguard",
+      "name": "Habsburgguard",
+      "icon": "/assets/division2/brandsets/habsburgguard.png",
+      "type": "brandset"
+    },
+    {
+      "id": "hanaucorporation",
+      "name": "Hanaucorporation",
+      "icon": "/assets/division2/brandsets/hanaucorporation.png",
+      "type": "brandset"
+    },
+    {
+      "id": "imminencearmaments",
+      "name": "Imminencearmaments",
+      "icon": "/assets/division2/brandsets/imminencearmaments.png",
+      "type": "brandset"
+    },
+    {
+      "id": "legatusspa",
+      "name": "Legatusspa",
+      "icon": "/assets/division2/brandsets/legatusspa.png",
+      "type": "brandset"
+    },
+    {
+      "id": "lengmo",
+      "name": "Lengmo",
+      "icon": "/assets/division2/brandsets/lengmo.png",
+      "type": "brandset"
+    },
+    {
+      "id": "murakamiindustries",
+      "name": "Murakamiindustries",
+      "icon": "/assets/division2/brandsets/murakamiindustries.png",
+      "type": "brandset"
+    },
+    {
+      "id": "overlordarmaments",
+      "name": "Overlordarmaments",
+      "icon": "/assets/division2/brandsets/overlordarmaments.png",
+      "type": "brandset"
+    },
+    {
+      "id": "palisadesteelworks",
+      "name": "Palisadesteelworks",
+      "icon": "/assets/division2/brandsets/palisadesteelworks.png",
+      "type": "brandset"
+    },
+    {
+      "id": "petrovdefensegroup",
+      "name": "Petrovdefensegroup",
+      "icon": "/assets/division2/brandsets/petrovdefensegroup.png",
+      "type": "brandset"
+    },
+    {
+      "id": "providencedefense",
+      "name": "Providencedefense",
+      "icon": "/assets/division2/brandsets/providencedefense.png",
+      "type": "brandset"
+    },
+    {
+      "id": "richterkaisergmbh",
+      "name": "Richterkaisergmbh",
+      "icon": "/assets/division2/brandsets/richterkaisergmbh.png",
+      "type": "brandset"
+    },
+    {
+      "id": "royalworks",
+      "name": "Royalworks",
+      "icon": "/assets/division2/brandsets/royalworks.png",
+      "type": "brandset"
+    },
+    {
+      "id": "shinymonkeygear",
+      "name": "Shinymonkeygear",
+      "icon": "/assets/division2/brandsets/shinymonkeygear.png",
+      "type": "brandset"
+    },
+    {
+      "id": "sokolovconcern",
+      "name": "Sokolovconcern",
+      "icon": "/assets/division2/brandsets/sokolovconcern.png",
+      "type": "brandset"
+    },
+    {
+      "id": "unitalloys",
+      "name": "Unitalloys",
+      "icon": "/assets/division2/brandsets/unitalloys.png",
+      "type": "brandset"
+    },
+    {
+      "id": "urbanlookout",
+      "name": "Urbanlookout",
+      "icon": "/assets/division2/brandsets/urbanlookout.png",
+      "type": "brandset"
+    },
+    {
+      "id": "uzinagetica",
+      "name": "Uzinagetica",
+      "icon": "/assets/division2/brandsets/uzinagetica.png",
+      "type": "brandset"
+    },
+    {
+      "id": "walkerharrisco",
+      "name": "Walker, Harris & Co.",
+      "icon": "/assets/division2/brandsets/walkerharrisco.png",
+      "type": "brandset"
+    },
+    {
+      "id": "wyvernwear",
+      "name": "Wyvernwear",
+      "icon": "/assets/division2/brandsets/wyvernwear.png",
+      "type": "brandset"
+    },
+    {
+      "id": "yaahlgear",
+      "name": "Yaahlgear",
+      "icon": "/assets/division2/brandsets/yaahlgear.png",
+      "type": "brandset"
+    },
+    {
+      "id": "zwiadowkaspzoo",
+      "name": "Zwiadowkaspzoo",
+      "icon": "/assets/division2/brandsets/zwiadowkaspzoo.png",
+      "type": "brandset"
+    }
+  ],
+  "gearsets": [
+    {
+      "id": "aceseights",
+      "name": "Aceseights",
+      "icon": "/assets/division2/gearsets/aceseights.png",
+      "type": "gearset"
+    },
+    {
+      "id": "aegis",
+      "name": "Aegis",
+      "icon": "/assets/division2/gearsets/aegis.png",
+      "type": "gearset"
+    },
+    {
+      "id": "apexprotocol",
+      "name": "Apex Protocol",
+      "icon": "/assets/division2/gearsets/apexprotocol.png",
+      "type": "gearset"
+    },
+    {
+      "id": "breakingpoint",
+      "name": "Breakingpoint",
+      "icon": "/assets/division2/gearsets/breakingpoint.png",
+      "type": "gearset"
+    },
+    {
+      "id": "cavalier",
+      "name": "Cavalier",
+      "icon": "/assets/division2/gearsets/cavalier.png",
+      "type": "gearset"
+    },
+    {
+      "id": "concentratedcompany",
+      "name": "Concentratedcompany",
+      "icon": "/assets/division2/gearsets/concentratedcompany.png",
+      "type": "gearset"
+    },
+    {
+      "id": "coreexercise",
+      "name": "Coreexercise",
+      "icon": "/assets/division2/gearsets/coreexercise.png",
+      "type": "gearset"
+    },
+    {
+      "id": "corestrength",
+      "name": "Corestrength",
+      "icon": "/assets/division2/gearsets/corestrength.png",
+      "type": "gearset"
+    },
+    {
+      "id": "eclipseprotocol",
+      "name": "Eclipse Protocol",
+      "icon": "/assets/division2/gearsets/eclipseprotocol.png",
+      "type": "gearset"
+    },
+    {
+      "id": "emberengine",
+      "name": "Ember Engine",
+      "icon": "/assets/division2/gearsets/emberengine.png",
+      "type": "gearset"
+    },
+    {
+      "id": "fieldgeneral",
+      "name": "Field General",
+      "icon": "/assets/division2/gearsets/fieldgeneral.png",
+      "type": "gearset"
+    },
+    {
+      "id": "foundrybulwark",
+      "name": "Foundry Bulwark",
+      "icon": "/assets/division2/gearsets/foundrybulwark.png",
+      "type": "gearset"
+    },
+    {
+      "id": "futureinitiative",
+      "name": "Future Initiative",
+      "icon": "/assets/division2/gearsets/futureinitiative.png",
+      "type": "gearset"
+    },
+    {
+      "id": "hardwired",
+      "name": "Hard Wired",
+      "icon": "/assets/division2/gearsets/hardwired.png",
+      "type": "gearset"
+    },
+    {
+      "id": "heartbreaker",
+      "name": "Heartbreaker",
+      "icon": "/assets/division2/gearsets/heartbreaker.png",
+      "type": "gearset"
+    },
+    {
+      "id": "hotshot",
+      "name": "Hotshot",
+      "icon": "/assets/division2/gearsets/hotshot.png",
+      "type": "gearset"
+    },
+    {
+      "id": "huntersfury",
+      "name": "Hunter's Fury",
+      "icon": "/assets/division2/gearsets/huntersfury.png",
+      "type": "gearset"
+    },
+    {
+      "id": "measuredassembly",
+      "name": "Measuredassembly",
+      "icon": "/assets/division2/gearsets/measuredassembly.png",
+      "type": "gearset"
+    },
+    {
+      "id": "negotiatorsdilemma",
+      "name": "Negotiator's Dilemma",
+      "icon": "/assets/division2/gearsets/negotiatorsdilemma.png",
+      "type": "gearset"
+    },
+    {
+      "id": "ongoingdirective",
+      "name": "Ongoing Directive",
+      "icon": "/assets/division2/gearsets/ongoingdirective.png",
+      "type": "gearset"
+    },
+    {
+      "id": "ortizexuro",
+      "name": "Ortizexuro",
+      "icon": "/assets/division2/gearsets/ortizexuro.png",
+      "type": "gearset"
+    },
+    {
+      "id": "ortizreficere",
+      "name": "Ortiz Reficere",
+      "icon": "/assets/division2/gearsets/ortizreficere.png",
+      "type": "gearset"
+    },
+    {
+      "id": "refactor",
+      "name": "Refactor",
+      "icon": "/assets/division2/gearsets/refactor.png",
+      "type": "gearset"
+    },
+    {
+      "id": "rigger",
+      "name": "Rigger",
+      "icon": "/assets/division2/gearsets/rigger.png",
+      "type": "gearset"
+    },
+    {
+      "id": "strikersbattlegear",
+      "name": "Striker's Battlegear",
+      "icon": "/assets/division2/gearsets/strikersbattlegear.png",
+      "type": "gearset"
+    },
+    {
+      "id": "systemcorruption",
+      "name": "System Corruption",
+      "icon": "/assets/division2/gearsets/systemcorruption.png",
+      "type": "gearset"
+    },
+    {
+      "id": "tipofthespear",
+      "name": "Tip of the Spear",
+      "icon": "/assets/division2/gearsets/tipofthespear.png",
+      "type": "gearset"
+    },
+    {
+      "id": "tippingscales",
+      "name": "Tippingscales",
+      "icon": "/assets/division2/gearsets/tippingscales.png",
+      "type": "gearset"
+    },
+    {
+      "id": "truepatriot",
+      "name": "True Patriot",
+      "icon": "/assets/division2/gearsets/truepatriot.png",
+      "type": "gearset"
+    },
+    {
+      "id": "umbrainitiative",
+      "name": "Umbra Initiative",
+      "icon": "/assets/division2/gearsets/umbrainitiative.png",
+      "type": "gearset"
+    },
+    {
+      "id": "virtuoso",
+      "name": "Virtuoso",
+      "icon": "/assets/division2/gearsets/virtuoso.png",
+      "type": "gearset"
+    }
+  ],
+  "gear": [
+    {
+      "id": "backpack",
+      "name": "Backpack",
+      "icon": "/assets/division2/gear/backpack.png",
+      "type": "gear"
+    },
+    {
+      "id": "chest",
+      "name": "Chest",
+      "icon": "/assets/division2/gear/chest.png",
+      "type": "gear"
+    },
+    {
+      "id": "gearmod",
+      "name": "Gearmod",
+      "icon": "/assets/division2/gear/gearmod.png",
+      "type": "gear"
+    },
+    {
+      "id": "gloves",
+      "name": "Gloves",
+      "icon": "/assets/division2/gear/gloves.png",
+      "type": "gear"
+    },
+    {
+      "id": "holster",
+      "name": "Holster",
+      "icon": "/assets/division2/gear/holster.png",
+      "type": "gear"
+    },
+    {
+      "id": "kneepads",
+      "name": "Kneepads",
+      "icon": "/assets/division2/gear/kneepads.png",
+      "type": "gear"
+    },
+    {
+      "id": "mask",
+      "name": "Mask",
+      "icon": "/assets/division2/gear/mask.png",
+      "type": "gear"
+    },
+    {
+      "id": "skillmod",
+      "name": "Skillmod",
+      "icon": "/assets/division2/gear/skillmod.png",
+      "type": "gear"
+    }
+  ],
+  "weapons": [
+    {
+      "id": "ar",
+      "name": "Ar",
+      "icon": "/assets/division2/weapons/ar.png",
+      "type": "weapon"
+    },
+    {
+      "id": "lmg",
+      "name": "Lmg",
+      "icon": "/assets/division2/weapons/lmg.png",
+      "type": "weapon"
+    },
+    {
+      "id": "mmr",
+      "name": "Mmr",
+      "icon": "/assets/division2/weapons/mmr.png",
+      "type": "weapon"
+    },
+    {
+      "id": "pistol",
+      "name": "Pistol",
+      "icon": "/assets/division2/weapons/pistol.png",
+      "type": "weapon"
+    },
+    {
+      "id": "rifle",
+      "name": "Rifle",
+      "icon": "/assets/division2/weapons/rifle.png",
+      "type": "weapon"
+    },
+    {
+      "id": "shotgun",
+      "name": "Shotgun",
+      "icon": "/assets/division2/weapons/shotgun.png",
+      "type": "weapon"
+    },
+    {
+      "id": "smg",
+      "name": "Smg",
+      "icon": "/assets/division2/weapons/smg.png",
+      "type": "weapon"
+    }
+  ]
+}

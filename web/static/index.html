@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Division 2 — Targeted Loot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Division 2 Targeted Loot</h1>
+      <button id="logout-btn" class="hidden">Logout</button>
+    </header>
+
+    <section id="login-view">
+      <form id="login-form">
+        <h2>Sign in</h2>
+        <label>Username<input id="login-user" type="text" autocomplete="username" required></label>
+        <label>Password<input id="login-pass" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Login</button>
+        <p id="login-error" class="error hidden"></p>
+      </form>
+    </section>
+
+    <section id="scanner-view" class="hidden">
+      <div id="upload-area">
+        <p>Drop a screenshot here or <label for="file-input" class="link">browse</label></p>
+        <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <select id="map-select">
+          <option value="auto">Auto-detect map</option>
+          <option value="dc">Washington D.C.</option>
+          <option value="ny">New York</option>
+          <option value="bk">Brooklyn</option>
+          <option value="cp">Central Park</option>
+        </select>
+        <button id="scan-btn">Scan</button>
+      </div>
+
+      <div id="results-area"></div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

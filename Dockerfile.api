@@ -1,0 +1,48 @@
+# Build a static Go binary, then ship it on a minimal base.
+
+# GO_VERSION must be >= the `go` directive in go.mod; bump both together.
+ARG GO_VERSION=1.26
+
+FROM golang:${GO_VERSION}-alpine AS build
+
+RUN apk add --no-cache git ca-certificates
+
+WORKDIR /src
+
+# Pin the toolchain to the image's own Go so the build is reproducible and does
+# not silently download a different one.
+ENV GOTOOLCHAIN=local
+
+# Dependencies first so a source change does not re-download the module graph.
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+# CGO off => fully static binary; strip symbol/DWARF data to keep it small.
+ARG VERSION=dev
+RUN CGO_ENABLED=0 GOOS=linux go build \
+        -trimpath \
+        -ldflags="-s -w -X main.version=${VERSION}" \
+        -o /out/server ./cmd/server
+
+
+FROM alpine:3.21
+
+RUN apk add --no-cache ca-certificates tzdata \
+ && addgroup -S div2 && adduser -S -G div2 div2
+
+WORKDIR /app
+
+COPY --from=build /out/server /usr/local/bin/server
+# Project-root marker so envparser can find an optionally-mounted .env; config
+# otherwise arrives through the process environment (compose env_file/environment).
+COPY .project-root ./
+
+# The daily loot files are written here. Create it owned by the service account
+# so the named volume mounted at this path inherits writable ownership.
+RUN mkdir -p /app/data && chown -R div2:div2 /app
+
+USER div2
+EXPOSE 8080
+ENTRYPOINT ["server"]

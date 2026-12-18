@@ -1,0 +1,11 @@
+.env
+*.exe
+/server
+bin/
+data/
+coverage.out
+coverage.html
+__pycache__/
+*.pyc
+sidecar/engine/data/.cache/
+.claude/

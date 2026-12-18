@@ -1,0 +1,185 @@
+# AGENTS.md
+
+Guidance for AI agents and developers working on **div2-targeted-loot**. Read
+this before changing code. For user-facing documentation see `README.md`.
+
+## What this project is
+
+A web tool that scans *The Division 2* full-map screenshots, recognises which
+in-game map they belong to, reads the **Targeted Loot** available at each
+location, and stores that loot per day as JSON. A Go HTTP API fronts a Python
+computer-vision sidecar.
+
+```
+Browser ──▶ Go API (:8080) ──▶ Python sidecar (:8820) ──▶ ScanEngine (OpenCV/numpy/PIL)
+            auth · storage ·     FastAPI/uvicorn ·          alignment + template matching
+            asset serving ·      /health gated on
+            embedded web UI      model readiness
+```
+
+## Repository layout
+
+```
+cmd/server/main.go          API entry point: config, wiring, routes
+internal/
+  config/   envparser/v3 config (process-env-first); typed getters
+  auth/     single-user login, in-memory sessions, cookie (24h TTL)
+  scanner/  HTTP client to the sidecar /scan/{city}
+  loot/     daily loot storage (daily_loot_YYYY_MM_DD.json) + tests
+  api/      HTTP handlers + requireAuth middleware
+web/        go:embed static UI (login + drag-drop scan + results table)
+
+sidecar/
+  server.py             FastAPI/uvicorn app wrapping ScanEngine
+  requirements.txt
+  engine/               the scan engine (self-contained runtime)
+    images.py           decode + validate the screenshot
+    catalog.py          Catalog: asset library -> template bank
+    profiles.py         Location, MapProfile, loaders (DC + city maps)
+    alignment.py        Aligner + AlignmentConfig, color_mask, lift
+    kernels.py          masked NCC primitives (plain/masked/soft)
+    scoring.py          extract_fields, score_location, decide (verdicts)
+    engine.py           ScanEngine: detect() + scan()
+    paths.py            shared filesystem locations
+    data/               reference data (see "Data" below)
+    calibration/        OFFLINE-ONLY authoring helpers; never imported at runtime
+  assets/division2/     vendored icon library (served at /assets/)
+
+Dockerfile.api          static Go build, non-root runtime
+Dockerfile.python       uvicorn sidecar
+docker-compose.yml       name: div2-targeted-loot; api + sidecar
+Makefile                lifecycle + local dev (see `make help`)
+.project-root           marker used by envparser to find .env
+```
+
+## Prerequisites
+
+- **Go** ≥ 1.26 (matches the `go` directive in `go.mod`).
+- **Python** 3.12 with the sidecar deps installed (`sidecar/requirements.txt`).
+  The Makefile's `PY` variable selects the interpreter — override it for your
+  environment: `make sidecar-run PY=python`.
+- For engine/CV work, a set of real full-map screenshots per map to use as the
+  verification baseline (see below).
+
+## Build / run / test
+
+```
+make help          # list everything
+make build         # build the Go binary into bin/
+make test          # go test ./...
+make check         # fmt + vet + test
+
+# local dev (two processes):
+make sidecar-run   # uvicorn sidecar on 127.0.0.1:8820
+make run           # Go API, pointed at the local sidecar
+
+# docker stack:
+make up            # docker compose up -d
+make down          # stop + remove containers (keeps images/volumes)
+make docker-scope  # read-only: what this project owns
+make docker-purge  # down + images + the loot-data volume (DESTRUCTIVE)
+```
+
+## ⚠️ The scan engine is numerically tuned — do not change CV math blindly
+
+`sidecar/engine/` is empirically-calibrated computer vision. SIFT alignment
+thresholds, the masked NCC in `kernels.py`, percentile strength scaling, the
+`rules.json` verdict thresholds, and the saved `*.npz` reference descriptors
+are all tuned together. **Changing any arithmetic can silently flip scan
+verdicts** (candidate / review / ambiguous / unknown) without an obvious error.
+
+Before touching scoring/alignment:
+
+1. Capture a **golden baseline** — run every screenshot through the current
+   engine with both its explicit city and `auto`, recording `map`, the
+   transform `matrix`, `dimensions`, and each location's `status`/`score`/`margin`.
+2. Make the change.
+3. Diff against the baseline. Require **equal-or-better verdicts**. Investigate
+   any difference.
+
+This is how the V18+V19 merge into `engine/` was validated (44/44 records
+bit-identical) and how the parallel auto-detect was proven safe.
+
+Design history: the engine unified two historical copies (`V18` = D.C. only,
+`V19` = the other maps) into one path. D.C. is now just another `MapProfile`;
+per-map differences (green-channel mode, correlation mode, masking obstacles,
+Pentagon soft-weights, alignment params) are declared as **data on the
+Location/MapProfile**, not branches.
+
+## Scanning pipeline (how a scan works)
+
+1. **Decode + validate** (`images.py`): single-frame 16:9, ≥1280×720, ≤25 MiB,
+   ≤9.5 MP. User-facing error messages on rejection.
+2. **Align** (`alignment.py`): SIFT features → match to the map's reference
+   landmarks → fit a north-up similarity transform → warp into the canonical
+   2048×1152 view. D.C. is strict/single-scale; city maps retry at several
+   zoom levels, mask out loot icons (`color_mask`), and Central Park brightens
+   dim blocks for geometry only.
+3. **Detect** (`auto`, `engine.py`): every map's alignment is attempted **in
+   parallel** (OpenCV releases the GIL); a **unique** match is required, else
+   the shot is rejected. This uniqueness is a correctness property — don't
+   weaken it for one hard screenshot.
+4. **Score** each `Location` (`scoring.py`): extract a 2-channel (white/green)
+   48×48 patch → masked normalized cross-correlation against the template bank
+   → percentile strength scaling → top-3 → `decide()` verdict.
+5. **Result**: per-marker `{location, status, score, margin, top[]}` where
+   `top[0]` carries the loot `name`/`group`/`item_id`/`asset` (icon URL).
+
+## Config (envparser/v3)
+
+`internal/config` uses `github.com/alexanderthegreat96/envparser/v3` (the
+owner's own lib). The pattern mirrors the sibling `isac-division2-api-go` repo:
+
+- `Load()` tries root-marker discovery (`.project-root`/`go.mod`) → `./.env` →
+  an empty parser (container case; no error).
+- `resolve()` precedence is **process env → `.env` file → default**, so
+  docker-compose `environment:`/`env_file:` overrides win (compose's own rule).
+- Typed getters: `ListenAddr`, `SidecarAddr`, `Username`, `Password`,
+  `DataDir`, `AssetsDir`.
+
+Keys: `DIV2_HOST`, `DIV2_PORT`, `DIV2_USERNAME`, `DIV2_PASSWORD`
+(optional `ENC(...)` + `DIV2_SECRET_KEY`), `DIV2_DATA_DIR`, `DIV2_ASSETS_DIR`.
+The sidecar address is **stack-internal** (`DIV2_SIDECAR_ADDR`, default
+`sidecar:8820`) — set by compose, not a user-facing knob.
+
+## Data
+
+`sidecar/engine/data/` is read-only at runtime (loaded once at startup):
+
+| File | Purpose |
+|------|---------|
+| `positions.json`, `excluded.json` | D.C. location + exclusion coords (2048×1152) |
+| `rules.json`, `labels.json`, `aliases.json` | verdict thresholds, icon naming |
+| `landmarks.npz` | D.C. reference SIFT descriptors |
+| `new-york.json` / `brooklyn.json` / `central-park.json` | city layouts (2560×1440) |
+| `*.npz` (per city) | per-map reference SIFT descriptors |
+
+Icon assets are vendored under `sidecar/assets/division2/`.
+
+**Location names:** districts and D.C. carry real names; Brooklyn/Central Park
+missions use their `suggested` label; New York mission names were filled in by
+position from in-game screenshots. Unnamed missions fall back to "Mission N".
+See `sidecar/engine/calibration/README.md` for how the `*.npz` are regenerated
+(it happens in the external authoring repo, not here).
+
+## Daily loot storage
+
+`internal/loot` distills each successful scan and writes it to
+`<DIV2_DATA_DIR>/daily_loot_YYYY_MM_DD.json` (UTC date) under the map key
+(`ny`/`bk`/`dc`/`cp`). Scanning the same map again the same day overwrites that
+entry, so the file accumulates all scanned areas for the day. `GET /api/loot`
+returns the newest file (filenames sort chronologically). Within a map,
+`locations` is keyed by the **human-readable location name**, with the in-game
+`marker` preserved inside each entry.
+
+## Conventions
+
+- House style follows the sibling `isac-division2-api-go` repo: explicit
+  compose `name:`, `container_name`, `env_file`+`environment`, healthchecks on
+  both services, `restart: unless-stopped`, static `CGO_ENABLED=0` Go build
+  with `-ldflags "-X main.version=..."`, non-root runtime, Makefile with
+  `docker-scope`/`docker-clean`/`docker-purge`.
+- Keep the sidecar `/health` 503 until the engine loads — compose and the Go
+  client gate on it.
+- Run `make check` before considering Go work done. Keep the engine verified
+  against a baseline before considering CV work done.

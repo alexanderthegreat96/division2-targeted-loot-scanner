@@ -1,0 +1,28 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    LOG_LEVEL=INFO
+
+WORKDIR /app
+
+# System libraries required by OpenCV (headless).
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libglib2.0-0 libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Dependencies first, so a code change does not re-resolve the wheel set.
+COPY sidecar/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+# The engine is self-contained: the package, the vendored icon assets, and the
+# pre-built reference data all ship together.
+COPY sidecar/server.py ./
+COPY sidecar/engine ./engine
+COPY sidecar/assets ./assets
+
+EXPOSE 8820
+
+# One worker: scanning is CPU-bound and the API calls this at most once per
+# screenshot, so extra workers only multiply resident model memory.
+CMD ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "8820", "--workers", "1"]
