@@ -34,11 +34,16 @@
           <option value="bk">Brooklyn</option>
           <option value="cp">Central Park</option>
         </select>
+        <select id="scan-mode" aria-label="Scan mode">
+          <option value="save">Save current rotation</option>
+          <option value="test">Test only</option>
+          <option value="legacy">Test pre-Dec 17, 2026 images</option>
+        </select>
         <button id="scan-btn">Scan</button>
       </div>
 
-      <p class="preview-link">Scanned loot is saved per day —
-        <a class="link" href="/loot-preview">view the loot preview →</a></p>
+      <p class="preview-link">The daily reset is at 08:00 UTC. Test scans are never saved.
+        <a class="link" href="/loot-preview">View the loot preview →</a></p>
 
       <div id="results-area"></div>
     </section>

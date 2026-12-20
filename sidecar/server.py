@@ -37,8 +37,8 @@ from fastapi.responses import JSONResponse
 # The scan engine lives alongside this file as the `engine` package.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from engine import ScanEngine  # noqa: E402
+from engine.images import MAX_BYTES  # noqa: E402
 
-MAX_BYTES = 25 * 1024 * 1024  # 25 MiB
 CITIES = ("auto", "dc", "ny", "bk", "cp")
 
 logging.basicConfig(
@@ -128,7 +128,7 @@ async def scan(city: str, request: Request) -> JSONResponse:
     data = await request.body()
     if not 0 < len(data) <= MAX_BYTES:
         return JSONResponse(
-            {"error": "image too large or empty (max 25 MiB)"}, status_code=413
+            {"error": "image too large or empty (max 24 MiB)"}, status_code=413
         )
 
     try:

@@ -1,0 +1,120 @@
+{
+  "id": "ny",
+  "name": "New York",
+  "dimensions": [
+    2560,
+    1440
+  ],
+  "missions": [
+    {
+      "marker": "1",
+      "name": "The Tombs",
+      "center": [
+        1467,
+        409
+      ],
+      "label": [
+        1540,
+        345
+      ]
+    },
+    {
+      "marker": "2",
+      "name": "Stranded Tanker",
+      "center": [
+        1630,
+        649
+      ],
+      "label": [
+        1712,
+        605
+      ]
+    },
+    {
+      "marker": "3",
+      "name": "Pathway Park",
+      "center": [
+        1134,
+        624
+      ],
+      "label": [
+        1044,
+        576
+      ]
+    },
+    {
+      "marker": "4",
+      "name": "Wall Street",
+      "center": [
+        1033,
+        940
+      ],
+      "label": [
+        952,
+        924
+      ]
+    },
+    {
+      "marker": "5",
+      "name": "Liberty Island",
+      "center": [
+        973,
+        1063
+      ],
+      "label": [
+        892,
+        1118
+      ]
+    }
+  ],
+  "districts": [
+    {
+      "marker": "A",
+      "name": "Civic Center",
+      "center": [
+        1413,
+        454
+      ],
+      "label": [
+        1298,
+        437
+      ]
+    },
+    {
+      "marker": "B",
+      "name": "Two Bridges",
+      "center": [
+        1554,
+        645
+      ],
+      "label": [
+        1437,
+        681
+      ]
+    },
+    {
+      "marker": "C",
+      "name": "Battery Park",
+      "center": [
+        936,
+        822
+      ],
+      "label": [
+        799,
+        814
+      ]
+    },
+    {
+      "marker": "D",
+      "name": "Financial District",
+      "center": [
+        1159,
+        934
+      ],
+      "label": [
+        1332,
+        965
+      ]
+    }
+  ]
+}

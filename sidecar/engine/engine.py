@@ -14,13 +14,15 @@ from PIL import Image
 from .alignment import Aligner
 from .catalog import Catalog
 from .images import decode
+from .lock import LockFinder
 from .profiles import MapProfile, load_all
-from .scoring import decide, score_location
+from .scoring import score_location
 
 
 class ScanEngine:
     def __init__(self, max_detect_workers: int = 4):
         self.catalog = Catalog()
+        self.locks = LockFinder()
         self.profiles: dict[str, MapProfile] = load_all()
         self.aligners = {
             city: Aligner(profile.alignment) for city, profile in self.profiles.items()
@@ -32,17 +34,23 @@ class ScanEngine:
     def detect(self, image: Image.Image):
         """Find the one map that aligns. Raise if none or several match.
 
-        Requiring a unique geometric match is what lets 'auto' reject
-        off-zoom or cropped shots instead of guessing. Each map's alignment is
-        independent, so we probe them in parallel; OpenCV releases the GIL
-        during feature detection, so this genuinely overlaps the work. The
-        outcome is identical to a sequential probe — every map is still tried
-        and more than one match is still an error.
+        Prepare a zoom only once for maps with the same preprocessing.
+        Submit all feature work before the matching jobs so even a single
+        worker never blocks waiting for work behind it. Each map still tries
+        its own scales in order and must win uniquely across all maps.
         """
+        queries = {}
+        for aligner in self.aligners.values():
+            cfg = aligner.config
+            levels = queries.setdefault((cfg.normalize_light, cfg.use_color_mask), {})
+            for scale in cfg.scales:
+                if scale not in levels:
+                    levels[scale] = self._pool.submit(aligner.prepare, image, scale)
 
         def attempt(aligner: Aligner):
+            cfg = aligner.config
             try:
-                return aligner.align(image)
+                return aligner.align(image, queries[cfg.normalize_light, cfg.use_color_mask])
             except ValueError:
                 return None
 
@@ -78,9 +86,7 @@ class ScanEngine:
         profile = self.profiles[city]
         results = {}
         for loc in profile.locations:
-            top, masked = score_location(self.catalog, view, profile, loc)
-            decision = decide(top, self.catalog.similar)
-            results[loc.marker] = profile.build_row(loc, top, masked, decision)
+            results[loc.marker] = score_location(self.catalog, view, profile, loc, self.locks)
 
         if all(r["status"] == "unknown" for r in results.values()):
             raise ValueError(

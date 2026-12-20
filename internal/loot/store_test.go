@@ -112,3 +112,55 @@ func TestLatestEmpty(t *testing.T) {
 		t.Fatalf("expected empty, got %+v", latest.Maps)
 	}
 }
+
+func TestUnconfirmedMatchesStaySuggestions(t *testing.T) {
+	for _, status := range []string{"unknown", "ambiguous", "review"} {
+		t.Run(status, func(t *testing.T) {
+			store, err := NewStore(t.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			res := sampleResult("ny")
+			row := res.Results["A"]
+			row.Status, row.Warnings, row.Margin = status, []string{"Check in game"}, 0.02
+			res.Results["A"] = row
+			if _, err := store.Save(res); err != nil {
+				t.Fatal(err)
+			}
+			daily, err := store.Latest()
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := daily.Maps["ny"].Locations["Civic Center"]
+			if got.Loot != "" || got.ItemID != "" || got.Asset != "" || got.Group != "" ||
+				got.Suggestion == nil || got.Suggestion.ItemID != "striker" ||
+				got.Margin != 0.02 || len(got.Warnings) != 1 || got.Status != status {
+				t.Fatalf("unconfirmed suggestion did not round-trip: %+v", got)
+			}
+		})
+	}
+}
+
+func TestRotationBoundary(t *testing.T) {
+	store, err := NewStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	reset := time.Date(2026, 12, 19, 8, 0, 0, 0, time.UTC)
+	store.now = fixedClock(reset.Add(-time.Second))
+	prev, err := store.Save(sampleResult("dc"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prev.Date != "2026-12-18" || !prev.Maps["dc"].ScannedAt.Equal(reset.Add(-time.Second)) {
+		t.Fatalf("wrong pre-reset rotation or scan time: %+v", prev)
+	}
+	store.now = fixedClock(reset)
+	today, err := store.Save(sampleResult("ny"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if today.Date != "2026-12-19" || len(today.Maps) != 1 || today.Maps["ny"].Map != "ny" {
+		t.Fatalf("mixed rotations at reset: %+v", today)
+	}
+}

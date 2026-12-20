@@ -11,6 +11,7 @@ import (
 
 // ScanResult mirrors the JSON returned by the Python sidecar's /scan endpoint.
 type ScanResult struct {
+	Saved      bool                      `json:"saved"` // Set by the Go API after a successful write.
 	Map        string                    `json:"map"`
 	ImageHash  string                    `json:"imageHash"`
 	Results    map[string]LocationResult `json:"results"`
@@ -25,6 +26,7 @@ type LocationResult struct {
 	Score    float64     `json:"score"`
 	Margin   float64     `json:"margin"`
 	Top      []IconMatch `json:"top"`
+	Warnings []string    `json:"warnings,omitempty"`
 }
 
 type IconMatch struct {

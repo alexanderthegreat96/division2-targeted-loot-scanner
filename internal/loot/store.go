@@ -20,10 +20,11 @@ import (
 )
 
 const (
-	filePrefix = "daily_loot_"
-	fileSuffix = ".json"
-	fileDate   = "2006_01_02" // used in filenames
-	isoDate    = "2006-01-02" // used in the JSON body
+	resetOffset = 8 * time.Hour // Game rotation starts at 08:00 UTC.
+	filePrefix  = "daily_loot_"
+	fileSuffix  = ".json"
+	fileDate    = "2006_01_02" // used in filenames
+	isoDate     = "2006-01-02" // used in the JSON body
 )
 
 var mapNames = map[string]string{
@@ -35,13 +36,16 @@ var mapNames = map[string]string{
 
 // LocationLoot is the distilled result for one map marker.
 type LocationLoot struct {
-	Marker string  `json:"marker"` // in-game map marker (keyed by place name)
-	Status string  `json:"status"`
-	Loot   string  `json:"loot"` // the detected loot item name
-	ItemID string  `json:"itemId,omitempty"`
-	Group  string  `json:"group,omitempty"`
-	Asset  string  `json:"asset,omitempty"` // icon URL, e.g. /assets/division2/...
-	Score  float64 `json:"score"`
+	Marker     string             `json:"marker"` // in-game map marker (keyed by place name)
+	Status     string             `json:"status"`
+	Loot       string             `json:"loot"` // empty for unconfirmed rows
+	ItemID     string             `json:"itemId,omitempty"`
+	Group      string             `json:"group,omitempty"`
+	Asset      string             `json:"asset,omitempty"` // icon URL, e.g. /assets/division2/...
+	Score      float64            `json:"score"`
+	Margin     float64            `json:"margin"`
+	Warnings   []string           `json:"warnings,omitempty"`
+	Suggestion *scanner.IconMatch `json:"suggestion,omitempty"`
 }
 
 // MapLoot is the loot for one area on a given day.
@@ -83,17 +87,18 @@ func (s *Store) Save(res *scanner.ScanResult) (DailyLoot, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	now := s.now()
-	name := filePrefix + now.Format(fileDate) + fileSuffix
+	now := s.now().UTC()
+	rotation := now.Add(-resetOffset)
+	name := filePrefix + rotation.Format(fileDate) + fileSuffix
 
 	daily, err := s.read(name)
-	if err != nil {
-		daily = DailyLoot{Maps: map[string]MapLoot{}}
+	if err != nil && !os.IsNotExist(err) {
+		return DailyLoot{}, err
 	}
 	if daily.Maps == nil {
 		daily.Maps = map[string]MapLoot{}
 	}
-	daily.Date = now.Format(isoDate)
+	daily.Date = rotation.Format(isoDate)
 	daily.Updated = now
 	daily.Maps[res.Map] = distill(res, now)
 
@@ -153,28 +158,28 @@ func (s *Store) write(name string, d DailyLoot) error {
 
 // distill reduces a full scan result to the stored loot, keyed by the
 // human-readable location name (falling back to the marker when a location has
-// no catalogued name). Each entry keeps the verdict plus the top candidate
-// (loot name, item id, group, icon asset URL, score).
+// no catalogued name). Only clean candidates populate the loot fields.
 func distill(res *scanner.ScanResult, scannedAt time.Time) MapLoot {
 	locs := make(map[string]LocationLoot, len(res.Results))
 	for marker, r := range res.Results {
-		var best scanner.IconMatch
-		if len(r.Top) > 0 {
-			best = r.Top[0]
-		}
 		key := strings.TrimSpace(r.Location)
 		if key == "" {
 			key = marker
 		}
-		locs[key] = LocationLoot{
-			Marker: marker,
-			Status: r.Status,
-			Loot:   best.Name,
-			ItemID: best.ItemID,
-			Group:  best.Group,
-			Asset:  best.Asset,
-			Score:  r.Score,
+		row := LocationLoot{
+			Marker: marker, Status: r.Status, Score: r.Score,
+			Margin: r.Margin, Warnings: r.Warnings,
 		}
+		if len(r.Top) > 0 {
+			best := r.Top[0]
+			if r.Status == "candidate" && len(r.Warnings) == 0 {
+				row.Loot, row.ItemID = best.Name, best.ItemID
+				row.Group, row.Asset = best.Group, best.Asset
+			} else {
+				row.Suggestion = &best
+			}
+		}
+		locs[key] = row
 	}
 	return MapLoot{
 		Map:       res.Map,

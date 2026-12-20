@@ -106,8 +106,12 @@
     function card(name, loc) {
       const status = loc.status || 'unknown';
       const score = ((loc.score || 0) * 100).toFixed(1);
-      const icon = loc.asset
-        ? `<img class="loot-icon" src="${esc(loc.asset)}" alt="" loading="lazy"
+      // Older files kept unconfirmed guesses directly in loot.
+      const guess = loc.suggestion?.name || loc.loot;
+      const label = status === 'candidate' ? loc.loot : guess ? `Suggestion: ${guess}` : '—';
+      const asset = loc.suggestion?.asset || loc.asset;
+      const icon = asset
+        ? `<img class="loot-icon" src="${esc(asset)}" alt="" loading="lazy"
              onerror="this.classList.add('missing')">`
         : `<div class="loot-icon missing"></div>`;
       return `
@@ -117,9 +121,10 @@
             <div class="loc-name" title="${esc(name)}">
               <span>${esc(name)}</span><span class="marker">${esc(loc.marker)}</span>
             </div>
-            <div class="loot-name" title="${esc(loc.loot)}">${esc(loc.loot) || '—'}</div>
+            <div class="loot-name" title="${esc(label)}">${esc(label) || '—'}</div>
+            ${loc.warnings?.length ? `<small>${esc(loc.warnings.join(' '))}</small>` : ''}
             <div class="loot-meta">
-              <span class="group">${esc(loc.group)}</span>
+              <span class="group">${esc(loc.suggestion?.group || loc.group)}</span>
               <span class="badge">${esc(status)}</span>
               <span class="score">${score}%</span>
             </div>
@@ -144,7 +149,9 @@
     }
 
     function render(data) {
-      dateEl.textContent = data.date ? `— ${data.date}` : '';
+      const current = new Date(Date.now() - 8 * 3600000).toISOString().slice(0, 10);
+      const note = data.date === current ? '' : ' (previous rotation)';
+      dateEl.textContent = data.date ? `— ${data.date}${note}` : '';
       const maps = data.maps || {};
       const keys = Object.keys(maps).sort(
         (a, b) => (MAP_ORDER.indexOf(a) + 1 || 99) - (MAP_ORDER.indexOf(b) + 1 || 99));

@@ -2,7 +2,7 @@
 *.exe
 /server
 bin/
-data/
+/data/
 coverage.out
 coverage.html
 __pycache__/

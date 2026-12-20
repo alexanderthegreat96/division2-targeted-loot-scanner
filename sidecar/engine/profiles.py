@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .alignment import AlignmentConfig, lift_dim_blocks
+from .alignment import AlignmentConfig
 from .catalog import read_json
 from .paths import DATA
 
@@ -44,7 +44,9 @@ class Location:
     unit: int  # icon size driving patch extraction and the mask grid step
     suppress_cyan: bool  # suppress cyan mission markers in the green channel
     name: str | None = None  # human-readable place name (e.g. "Civic Center")
+    faded: bool = False  # semi-transparent D.C. area icons
     soft_weight: np.ndarray | None = None  # 1600-vec, Pentagon neighbour weighting
+    lock_weight: np.ndarray | None = None  # neighbouring activities on the 48x48 mask grid
     soft_labels: list[str] = field(default_factory=list)
     extra: dict = field(default_factory=dict)  # splatted into rich (D.C.) rows
 
@@ -137,14 +139,14 @@ def _location_type(p: dict) -> str:
     return "mission"
 
 
-def _pentagon_weight(pos: dict, neighbors: list[dict]):
-    """Soft 1600-vector that fades out adjacent Pentagon missions (D.C. only)."""
-    yy, xx = np.mgrid[:40, :40].astype("f") - 19.5
+def _pentagon_weight(pos: dict, neighbors: list[dict], side: int):
+    """Soft weight grid that fades out adjacent Pentagon missions (D.C. only)."""
+    yy, xx = np.mgrid[:side, :side].astype("f") - (side - 1) / 2
     w = np.ones_like(yy)
     for p in neighbors:
         d = np.hypot(xx - (p["x"] - pos["x"]), yy - (p["y"] - pos["y"]))
         w *= np.clip((d - 13) / 5, 0, 1)
-    return w.ravel()
+    return w
 
 
 def load_dc() -> MapProfile:
@@ -155,7 +157,7 @@ def load_dc() -> MapProfile:
     locations: list[Location] = []
     for p in positions:
         area = p["area_role"] == AREA_LOOT
-        soft_weight, soft_labels = None, []
+        soft_weight, lock_weight, soft_labels = None, None, []
         if not area:
             neighbors = [
                 q
@@ -163,7 +165,8 @@ def load_dc() -> MapProfile:
                 if 0 < (q["x"] - p["x"]) ** 2 + (q["y"] - p["y"]) ** 2 < 34**2
             ]
             if neighbors:
-                soft_weight = _pentagon_weight(p, neighbors)
+                soft_weight = _pentagon_weight(p, neighbors, 40).ravel()
+                lock_weight = _pentagon_weight(p, neighbors, 48)
                 soft_labels = [q["location"] for q in neighbors]
         locations.append(
             Location(
@@ -174,7 +177,9 @@ def load_dc() -> MapProfile:
                 unit=90 if area else 36,
                 suppress_cyan=False,
                 name=p["location"],
+                faded=area,
                 soft_weight=soft_weight,
+                lock_weight=lock_weight,
                 soft_labels=soft_labels,
                 extra={**p, "location_type": _location_type(p)},
             )
@@ -232,13 +237,9 @@ def load_city(city: str) -> MapProfile:
 
     alignment = AlignmentConfig(
         ref_npz=DATA / f"{stem}.npz",
-        min_span={"ny": (300, 250), "bk": (200, 200), "cp": (250, 400)}[city],
-        ratio=0.80,
-        max_scale_dev=0.08,
-        min_matches=60,
+        normalize_light=True,
         scales=(1.0, 1.3, 1.6, 0.75, 0.55),
         use_color_mask=True,
-        lift=lift_dim_blocks if city == "cp" else None,
         failure_message=(
             f"Could not align {profile['name']}. Check the selected map, crop and zoom."
         ),

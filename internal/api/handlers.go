@@ -11,7 +11,7 @@ import (
 	"div2-targeted-loot/internal/scanner"
 )
 
-const maxUploadBytes = 25 * 1024 * 1024 // 25 MiB
+const maxUploadBytes = 24 * 1024 * 1024 // Match the image decoder.
 
 type Handler struct {
 	auth    *auth.Store
@@ -72,6 +72,11 @@ func (h *Handler) logout(w http.ResponseWriter, r *http.Request) {
 // --- scan ---
 
 func (h *Handler) scan(w http.ResponseWriter, r *http.Request) {
+	mode := r.URL.Query().Get("mode")
+	if mode != "" && mode != "save" && mode != "test" && mode != "legacy" {
+		jsonError(w, "unknown scan mode", http.StatusBadRequest)
+		return
+	}
 	city := r.URL.Query().Get("map")
 	if city == "" {
 		city = "auto"
@@ -80,7 +85,7 @@ func (h *Handler) scan(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes)
 	data, err := io.ReadAll(r.Body)
 	if err != nil {
-		jsonError(w, "upload too large (max 25 MiB)", http.StatusRequestEntityTooLarge)
+		jsonError(w, "upload too large (max 24 MiB)", http.StatusRequestEntityTooLarge)
 		return
 	}
 	if len(data) == 0 {
@@ -94,10 +99,26 @@ func (h *Handler) scan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Persist this area's loot into today's file. A storage failure must not
-	// fail the scan itself — the live result is still returned to the caller.
-	if _, err := h.loot.Save(result); err != nil {
-		log.Printf("loot save failed for map %s: %v", result.Map, err)
+	// Old screenshots cannot disambiguate the shared E glyph. Only apply
+	// this guard when explicitly requested, never infer age from a filename.
+	if mode == "legacy" {
+		for marker, row := range result.Results {
+			if len(row.Top) == 0 || row.Top[0].ItemID != "emberengine" {
+				continue
+			}
+			if row.Status == "candidate" {
+				row.Status = "ambiguous"
+			}
+			row.Warnings = append(row.Warnings, "Before the December 17 update, Ember Engine and Field General shared this icon.")
+			result.Results[marker] = row
+		}
+	}
+	if mode == "" || mode == "save" {
+		if _, err := h.loot.Save(result); err != nil {
+			log.Printf("loot save failed for map %s: %v", result.Map, err)
+		} else {
+			result.Saved = true
+		}
 	}
 
 	jsonOK(w, result)

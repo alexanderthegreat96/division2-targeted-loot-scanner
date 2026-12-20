@@ -1,0 +1,148 @@
+{
+  "id": "bk",
+  "name": "Brooklyn",
+  "dimensions": [
+    2560,
+    1440
+  ],
+  "viewBox": [
+    575,
+    315,
+    1610,
+    900
+  ],
+  "units": {
+    "missions": 48,
+    "districts": 168
+  },
+  "missionGroups": {
+    "world": "Replayable World Missions",
+    "offsite": "Off-site Main Missions"
+  },
+  "missions": [
+    {
+      "marker": "1",
+      "group": "world",
+      "suggested": "DUMBO Skate Park",
+      "name": null,
+      "center": [
+        1818,
+        534
+      ],
+      "label": [
+        1908,
+        465
+      ]
+    },
+    {
+      "marker": "2",
+      "group": "world",
+      "suggested": "CERA Clinic",
+      "name": null,
+      "center": [
+        1822,
+        745
+      ],
+      "label": [
+        1737,
+        799
+      ]
+    },
+    {
+      "marker": "3",
+      "group": "world",
+      "suggested": "Bridge Park Pier",
+      "name": null,
+      "center": [
+        866,
+        922
+      ],
+      "label": [
+        759,
+        863
+      ]
+    },
+    {
+      "marker": "4",
+      "group": "world",
+      "suggested": "Clark Street",
+      "name": null,
+      "center": [
+        1063,
+        1102
+      ],
+      "label": [
+        958,
+        1150
+      ]
+    },
+    {
+      "marker": "5",
+      "group": "offsite",
+      "suggested": "H5 Refinery",
+      "name": null,
+      "center": [
+        1999,
+        713
+      ],
+      "label": [
+        2100,
+        663
+      ]
+    },
+    {
+      "marker": "6",
+      "group": "offsite",
+      "suggested": "The Art Museum",
+      "name": null,
+      "center": [
+        1853,
+        1007
+      ],
+      "label": [
+        1955,
+        1064
+      ]
+    },
+    {
+      "marker": "7",
+      "group": "offsite",
+      "suggested": "Army Terminal",
+      "name": null,
+      "center": [
+        1521,
+        1102
+      ],
+      "label": [
+        1415,
+        1143
+      ]
+    }
+  ],
+  "districts": [
+    {
+      "marker": "A",
+      "name": "DUMBO",
+      "center": [
+        1532,
+        580
+      ],
+      "label": [
+        1370,
+        500
+      ]
+    },
+    {
+      "marker": "B",
+      "name": "Brooklyn Heights",
+      "center": [
+        1044,
+        868
+      ],
+      "label": [
+        921,
+        735
+      ]
+    }
+  ]
+}
