@@ -23,7 +23,11 @@ the loot icon images.
 
 ## Preview API Output
 
-A real `GET /api/loot` response — one day's targeted loot across all four
+The example below predates the confidence changes. New scans put uncertain
+matches under `suggestion` and leave `loot` empty. Check `status` when reading
+older files, where `loot` can contain an unconfirmed guess.
+
+An archived `GET /api/loot` response — one day's targeted loot across all four
 maps (D.C., New York, Brooklyn, Central Park), each location keyed by its
 in-game name:
 
@@ -705,7 +709,7 @@ in-game name:
 4. Each location gets a verdict — `candidate` (confident), `review` (usable but
    flagged), `ambiguous` (near-identical icons), or `unknown` (too weak) — plus
    the loot name and its **icon asset URL**.
-5. The API stores the result in `daily_loot_YYYY_MM_DD.json`, keyed by the
+5. In save mode the API stores the result in `daily_loot_YYYY_MM_DD.json`, keyed by the
    human-readable location name, and serves it back via `GET /api/loot`.
 
 Scanning each map once a day builds up a single file with that day's loot for
@@ -831,14 +835,24 @@ Clears the session.
 ### `POST /api/scan?map=<city>` _(auth)_
 
 Body: raw image bytes (`Content-Type: application/octet-stream` or the image
-type). `map` is one of `auto` (default), `dc`, `ny`, `bk`, `cp`. Up to ~25 MiB.
+type). `map` is one of `auto` (default), `dc`, `ny`, `bk`, `cp`. Up to 24 MiB.
 
-On success returns the scan result **and** stores it under today's file. On a
-bad/unrecognised image returns `422` with a message.
+Choose a scan mode in the UI or pass the optional `mode` query parameter.
+
+- `save` (default) writes to the rotation at scan time. Use current screenshots only.
+- `test` runs the same scanner without updating daily loot.
+- `legacy` tests screenshots from before the December 17, 2026 update. The
+  old E icon could mean Ember Engine or Field General. This mode flags it for
+  review and never saves it. Current screenshots have distinct icons.
+
+The API cannot infer a screenshot's age from its pixels. The response includes
+`saved` and per-location warnings when applicable. A bad or unrecognised
+image returns `422` with a message.
 
 ```json
 {
   "map": "ny",
+  "saved": true,
   "imageHash": "27d86e9…",
   "dimensions": [3840, 2160],
   "matrix": [
@@ -891,10 +905,17 @@ a status badge, and the match score. Requires a signed-in session.
 
 ## Daily loot storage format
 
-Each successful scan is distilled and written to
-`<DIV2_DATA_DIR>/daily_loot_YYYY_MM_DD.json` (UTC date), under the map key.
-Re-scanning a map the same day overwrites that map's entry. `GET /api/loot`
-always returns the newest file.
+Save mode writes each map to `<DIV2_DATA_DIR>/daily_loot_YYYY_MM_DD.json`.
+The date is the start of the rotation at **08:00 UTC**. A scan at 07:59 UTC
+belongs to the previous day. `scannedAt` and `updated` keep actual UTC times.
+Re-scanning replaces that map within its rotation. Existing files are not
+migrated. `GET /api/loot` still returns the newest file, which can be older
+than the current rotation. Check its date before using the results.
+
+Only a clean `candidate` populates the loot fields on new scans. For
+`review`, `ambiguous` and `unknown`, the best match is a separate
+`suggestion` with the same shape as an entry in the scan's `top` list.
+The score measures similarity. The margin is the lead over the runner-up.
 
 Within a map, `locations` is keyed by the **human-readable location name**
 (the in-game `marker` is preserved inside each entry):
@@ -953,17 +974,29 @@ Island) were mapped from in-game screenshots.
 The engine (`sidecar/engine/`) is self-contained — reference data and the icon
 library ship with it. A scan is:
 
-1. **Decode & validate** — single-frame 16:9, ≥1280×720, ≤25 MiB.
+1. **Decode & validate** — single-frame 16:9, ≥1280×720, ≤24 MiB.
 2. **Align** — SIFT features matched to the map's reference landmarks, fit to a
    north-up similarity transform, warped into a 2048×1152 canonical view. D.C.
    is strict and single-scale; the city maps retry across zoom levels and mask
-   loot icons out of the geometry.
+   green loot icons out of the geometry. New York, Brooklyn and Central Park
+   use locally normalized contrast and landmarks from three lighting conditions.
+   The original RGB view is used for loot scoring.
 3. **Detect** (for `auto`) — all four maps' alignments are tried in parallel and
    a **unique** match is required, so off-zoom or cropped shots are rejected
    rather than guessed.
 4. **Score** — each location's patch is template-matched (masked normalized
    cross-correlation) against the icon bank, scaled by local contrast, ranked,
-   and turned into a verdict.
+   and turned into a verdict. A clear mission padlock is masked. A doubtful
+   lock or one covering over 25% of the matched icon requires review.
+
+The calibration and recognition rules were contributed by laurojillian
+from ProtoTrack. A brand set normally needs 74% similarity and an 8-point
+lead. A clear 18-point lead allows a 62% match. Weapons at 92% or higher
+need a 3-point lead. Faded D.C. area weapons can qualify with 72% and a
+10-point lead. These exceptions never override warnings.
+
+Run `python -m unittest discover -s tests` from `sidecar/` after installing
+the Python dependencies. The tests use packaged data and synthetic icons.
 
 > ⚠️ The engine is empirically calibrated. Its thresholds and reference
 > descriptors are tuned together; changing the math can silently alter results.

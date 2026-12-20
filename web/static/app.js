@@ -95,13 +95,14 @@ scanBtn.addEventListener('click', () => fileInput.click());
 
 // --- scanning ---
 async function scanFiles(files) {
+  const mode = document.getElementById('scan-mode').value;
+  const city = mapSelect.value;
   for (const file of files) {
     const card = createPendingCard(file.name);
     resultsArea.prepend(card);
     try {
       const data = await file.arrayBuffer();
-      const city = mapSelect.value;
-      const url = `/api/scan?map=${encodeURIComponent(city)}`;
+      const url = `/api/scan?${new URLSearchParams({map: city, mode})}`;
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': file.type || 'application/octet-stream' },
@@ -112,7 +113,7 @@ async function scanFiles(files) {
         if (res.status === 401) { exitScanner(); return; }
         fillCardError(card, json?.error || `HTTP ${res.status}`);
       } else {
-        fillCardResult(card, json);
+        fillCardResult(card, json, mode);
       }
     } catch (err) {
       fillCardError(card, err.message || 'Network error');
@@ -139,7 +140,8 @@ function fillCardError(card, msg) {
     </div>`;
 }
 
-function fillCardResult(card, data) {
+function fillCardResult(card, data, mode) {
+  const storage = mode !== 'save' ? 'Test only' : data.saved ? 'Saved' : 'Save failed';
   const mapName = MAP_NAMES[data.map] || data.map.toUpperCase();
   const rows = Object.entries(data.results)
     .map(([id, r]) => renderRow(id, r))
@@ -149,6 +151,7 @@ function fillCardResult(card, data) {
     <div class="result-card-header">
       <span class="map-badge">${escHtml(data.map)}</span>
       <h3>${escHtml(mapName)}</h3>
+      <span class="${storage === 'Save failed' ? 'error' : ''}">${storage}</span>
       <span class="elapsed">${data.elapsedMs} ms</span>
     </div>
     <table>
@@ -159,14 +162,17 @@ function fillCardResult(card, data) {
 
 function renderRow(id, r) {
   const name = r.top?.[0]?.name || '—';
-  const statusClass = r.status === 'found' ? 'status-found'
-    : r.status === 'ambiguous' ? 'status-ambiguous'
+  const statusClass = r.status === 'candidate' ? 'status-found'
+    : ['review', 'ambiguous'].includes(r.status) ? 'status-ambiguous'
     : 'status-unknown';
+  const label = r.status === 'candidate' ? name : `${r.status} — suggestion: ${name}`;
+  const warning = (r.warnings || []).join(' ');
   const score = r.score ?? 0;
   const barWidth = Math.round(score * 60);
   return `<tr>
-    <td>${escHtml(id)}</td>
-    <td class="${statusClass}">${escHtml(r.status === 'unknown' ? 'Unknown' : name)}</td>
+    <td>${escHtml(r.location || id)}</td>
+    <td class="${statusClass}">${escHtml(label)}
+      ${warning ? `<br><small>${escHtml(warning)}</small>` : ''}</td>
     <td>${(score * 100).toFixed(1)}%<span class="score-bar" style="width:${barWidth}px"></span></td>
   </tr>`;
 }
