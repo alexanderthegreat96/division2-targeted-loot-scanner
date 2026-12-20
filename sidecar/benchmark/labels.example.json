@@ -1,0 +1,25 @@
+{
+  "screenshots": {
+    "new_york/rotation1.jpg": {
+      "map": "ny",
+      "locations": {
+        "The Tombs": "overlordarmaments",
+        "Stranded Tanker": "wyvernwear",
+        "Pathway Park": "tippingscales",
+        "Wall Street": "edelweissgpz",
+        "Liberty Island": "emberengine",
+        "Civic Center": "strikersbattlegear",
+        "Two Bridges": "holster",
+        "Battery Park": "belstonearmory",
+        "Financial District": "petrovdefensegroup"
+      }
+    },
+    "brooklyn/rotation1.jpg": {
+      "map": "bk",
+      "locations": {
+        "DUMBO Skate Park": "corestrength",
+        "DUMBO": "brazosdearcabuz"
+      }
+    }
+  }
+}
