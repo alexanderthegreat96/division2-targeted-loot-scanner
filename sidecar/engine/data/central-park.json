@@ -1,0 +1,160 @@
+{
+  "id": "cp",
+  "name": "Central Park",
+  "dimensions": [
+    2560,
+    1440
+  ],
+  "viewBox": [
+    660,
+    211,
+    1240,
+    1020
+  ],
+  "units": {
+    "missions": 30,
+    "districts": 96
+  },
+  "missionGroups": {
+    "world": "Replayable World Missions",
+    "main": "Main Missions"
+  },
+  "missions": [
+    {
+      "marker": "1",
+      "group": "world",
+      "suggested": "The Apthorp",
+      "name": null,
+      "center": [
+        961,
+        316
+      ],
+      "label": [
+        876,
+        286
+      ]
+    },
+    {
+      "marker": "2",
+      "group": "world",
+      "suggested": "The Majestic",
+      "name": null,
+      "center": [
+        1197,
+        587
+      ],
+      "label": [
+        1097,
+        618
+      ]
+    },
+    {
+      "marker": "3",
+      "group": "world",
+      "suggested": "Matthew May College of Criminal Justice",
+      "name": null,
+      "center": [
+        1036,
+        1144
+      ],
+      "label": [
+        938,
+        1162
+      ]
+    },
+    {
+      "marker": "4",
+      "group": "main",
+      "suggested": "Central Park",
+      "name": null,
+      "center": [
+        1321,
+        664
+      ],
+      "label": [
+        1398,
+        606
+      ]
+    },
+    {
+      "marker": "5",
+      "group": "main",
+      "suggested": "Natural History Museum of New York",
+      "name": null,
+      "center": [
+        1183,
+        396
+      ],
+      "label": [
+        1272,
+        354
+      ]
+    },
+    {
+      "marker": "6",
+      "group": "main",
+      "suggested": "Lincoln Center",
+      "name": null,
+      "center": [
+        1173,
+        880
+      ],
+      "label": [
+        1267,
+        846
+      ]
+    },
+    {
+      "marker": "7",
+      "group": "main",
+      "suggested": "One Columbus Circle",
+      "name": null,
+      "center": [
+        1233,
+        1081
+      ],
+      "label": [
+        1319,
+        1123
+      ]
+    }
+  ],
+  "districts": [
+    {
+      "marker": "A",
+      "name": "Dakota District",
+      "center": [
+        1118,
+        517
+      ],
+      "label": [
+        993,
+        478
+      ]
+    },
+    {
+      "marker": "B",
+      "name": "Lincoln Square",
+      "center": [
+        1104,
+        942
+      ],
+      "label": [
+        974,
+        927
+      ]
+    }
+  ],
+  "selectable": {
+    "marker": "P",
+    "name": "Central Park",
+    "center": [
+      1505,
+      815
+    ],
+    "label": [
+      1645,
+      758
+    ]
+  }
+}

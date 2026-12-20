@@ -1,0 +1,86 @@
+[
+  {
+    "x": 386,
+    "y": 358,
+    "location": "Marina Supply Route",
+    "id": "CA-01"
+  },
+  {
+    "x": 504,
+    "y": 240,
+    "location": "The Georgetown Dead Zone",
+    "id": "CA-02"
+  },
+  {
+    "x": 596,
+    "y": 281,
+    "location": "Embassy Crash Site",
+    "id": "CA-03"
+  },
+  {
+    "x": 787,
+    "y": 338,
+    "location": "Detention Center Rescue",
+    "id": "CA-04"
+  },
+  {
+    "x": 914,
+    "y": 367,
+    "location": "Conspiracy Zone Hideout",
+    "id": "CA-05"
+  },
+  {
+    "x": 1066,
+    "y": 413,
+    "location": "National Bond Armory",
+    "id": "CA-06"
+  },
+  {
+    "x": 1124,
+    "y": 353,
+    "location": "The Capitol Globe Anomaly",
+    "id": "CA-07"
+  },
+  {
+    "x": 1250,
+    "y": 364,
+    "location": "Nightclub Infiltration",
+    "id": "CA-08"
+  },
+  {
+    "x": 1237,
+    "y": 516,
+    "location": "Nelson Theatre Hostages",
+    "id": "CA-09"
+  },
+  {
+    "x": 1114,
+    "y": 553,
+    "location": "Aquarium Civilian Rescue",
+    "id": "CA-10"
+  },
+  {
+    "x": 1490,
+    "y": 338,
+    "location": "McMillan Reservoir Assault",
+    "id": "CA-11"
+  },
+  {
+    "x": 1538,
+    "y": 420,
+    "location": "The District Mall Inferno",
+    "id": "CA-12"
+  },
+  {
+    "x": 1667,
+    "y": 797,
+    "location": "NSA Security Alert",
+    "id": "CA-13"
+  },
+  {
+    "x": 1710,
+    "y": 847,
+    "location": "Library of Congress Retrieval",
+    "id": "CA-14"
+  }
+]

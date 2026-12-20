@@ -10,15 +10,13 @@ which neighbours to mask.
 import numpy as np
 from PIL import Image
 
-from .catalog import read_json
+from .catalog import SIZES, read_json
+from .lock import LockFinder, covered_share, lock_flags
 from .kernels import masked_corr, plain_corr, soft_corr
 from .paths import DATA
 from .profiles import AREA_LOOT, Location, MapProfile
 
 RULES = read_json(DATA / "rules.json")
-# These two gearsets are drawn with the same in-game map icon.
-SHARED = {"emberengine", "fieldgeneral"}
-
 TOP_FIELDS = ("item_id", "name", "group", "asset")
 
 
@@ -45,14 +43,15 @@ def extract_fields(view: Image.Image, loc: Location) -> np.ndarray:
     return np.stack([white, green])
 
 
-def score_location(catalog, view: Image.Image, profile: MapProfile, loc: Location):
-    """Return (top-3 candidates, masked-neighbour labels) for one location."""
+def score_location(catalog, view: Image.Image, profile: MapProfile, loc: Location, locks: LockFinder):
+    """Score a location, including any lock warnings in the verdict."""
     ch = extract_fields(view, loc)
     raw = np.lib.stride_tricks.sliding_window_view(ch, (40, 40), axis=(1, 2)).reshape(
         162, 1600
     )
 
     area = loc.role == AREA_LOOT
+    lock = None if area else locks.find(view, loc.x, loc.y, loc.step)
     center_mask = None
     if area:
         weight, masked = profile.area_mask(loc)
@@ -61,6 +60,13 @@ def score_location(catalog, view: Image.Image, profile: MapProfile, loc: Locatio
             center_mask = weight
         else:
             corr = plain_corr(raw, catalog.norm)
+    elif lock is not None and lock["found"]:
+        weight = (~lock["hidden"]).astype("f")
+        if loc.lock_weight is not None:
+            weight *= loc.lock_weight
+        corr = masked_corr(raw, catalog.bank, weight)
+        center_mask = weight > 0
+        masked = [*loc.soft_labels, "Lock"]
     elif loc.soft_weight is not None:
         corr = soft_corr(raw, catalog.bank, loc.soft_weight)
         masked = list(loc.soft_labels)
@@ -76,20 +82,26 @@ def score_location(catalog, view: Image.Image, profile: MapProfile, loc: Locatio
     scores *= np.clip(strength[:, None] / (28 if area else 75), 0, 1)
     scores = scores[catalog.color, np.arange(len(catalog))]
 
-    top = _top_candidates(scores, catalog.items, profile.sort_kind)
-    return top, masked
-
-
-def _top_candidates(scores: np.ndarray, items: list, sort_kind: str) -> list:
+    order = np.argsort(-scores, kind=profile.sort_kind)[:3]
+    covered = None
+    if lock is not None and lock["found"]:
+        best = int(order[0])
+        covered = covered_share(
+            corr, catalog.bank, len(SIZES), best, catalog.color[best], lock["hidden"]
+        )
+    warnings, summary = lock_flags(lock, covered)
     top = []
-    for idx in np.argsort(-scores, kind=sort_kind)[:3]:
-        candidate = {k: items[idx][k] for k in TOP_FIELDS}
+    for idx in order:
+        candidate = {k: catalog.items[idx][k] for k in TOP_FIELDS}
         top.append(dict(**candidate, score=round(float(np.clip(scores[idx], 0, 1)), 4)))
-    return top
+    decision = decide(top, catalog.similar, warnings, faded=loc.faded)
+    if summary:
+        decision["lock"] = summary
+    return profile.build_row(loc, top, masked, decision)
 
 
-def decide(top: list, similar: list) -> dict:
-    """Turn the top-3 candidates into a verdict. Preserved from the V18 engine.
+def decide(top: list, similar: list, warnings=(), *, faded=False) -> dict:
+    """Turn the top-3 candidates into a verdict.
 
     Statuses: ``candidate`` (confident), ``review`` (flagged but usable),
     ``ambiguous`` (near-identical alternatives), ``unknown`` (too weak).
@@ -103,9 +115,14 @@ def decide(top: list, similar: list) -> dict:
         else rule["margin"]
     )
     flags = []
-    weak = a["score"] < rule["score"]
-    shared = a["item_id"] in SHARED
-    options = set(SHARED) if shared else set()
+    least = rule["score"]
+    # Faint D.C. area weapons and clear brand leaders need a larger lead
+    # to offset their lower score. Never relax the lead for a normal match.
+    fallback = rule.get("clear") or (rule.get("faded") if faded else None)
+    if fallback and fallback["score"] <= a["score"] < least and margin >= fallback["margin"]:
+        least, gap = fallback["score"], fallback["margin"]
+    weak = a["score"] < least
+    options = set()
     for pair in similar:
         if a["item_id"] in pair["ids"]:
             options.update(pair["ids"])
@@ -113,12 +130,9 @@ def decide(top: list, similar: list) -> dict:
         flags.append("Weak signal")
     if margin < gap:
         flags.append("Top scores are too close")
-    if shared:
-        flags.append(
-            "Ember Engine and Field General share a map icon. Check the set in the game."
-        )
-    elif options:
+    if options:
         flags.append("Nearly identical templates")
+    flags.extend(warnings)
     status = (
         "unknown"
         if weak
@@ -138,7 +152,7 @@ def decide(top: list, similar: list) -> dict:
         item_id=item.get("item_id"),
         loot=item.get("name"),
         asset=item.get("asset"),
-        limits=dict(score=rule["score"], margin=gap),
+        limits=dict(score=least, margin=gap),
         manual_change=False,
         selected_key=item.get("item_id"),
     )

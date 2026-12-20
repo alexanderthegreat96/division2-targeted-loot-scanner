@@ -1,0 +1,362 @@
+[
+  {
+    "id": 1,
+    "x": 309,
+    "y": 244,
+    "location": "Dark Zone West",
+    "area": "Dark Zone West",
+    "area_role": "area_loot",
+    "category": "dark_zones"
+  },
+  {
+    "id": 2,
+    "x": 514,
+    "y": 344,
+    "location": "West End",
+    "area": "West End",
+    "area_role": "area_loot",
+    "category": "regular_districts"
+  },
+  {
+    "id": 3,
+    "x": 540,
+    "y": 544,
+    "location": "Foggy Bottom",
+    "area": "Foggy Bottom",
+    "area_role": "area_loot",
+    "category": "regular_districts"
+  },
+  {
+    "id": 4,
+    "x": 787,
+    "y": 401,
+    "location": "Downtown West",
+    "area": "Downtown West",
+    "area_role": "area_loot",
+    "category": "regular_districts"
+  },
+  {
+    "id": 5,
+    "x": 790,
+    "y": 576,
+    "location": "Constitution Hall",
+    "area": "Constitution Hall",
+    "area_role": "area_loot",
+    "category": "regular_districts"
+  },
+  {
+    "id": 6,
+    "x": 1003,
+    "y": 501,
+    "location": "White House",
+    "area": "White House",
+    "area_role": "area_loot",
+    "category": "regular_districts"
+  },
+  {
+    "id": 7,
+    "x": 1254,
+    "y": 427,
+    "location": "Downtown East",
+    "area": "Downtown East",
+    "area_role": "area_loot",
+    "category": "regular_districts"
+  },
+  {
+    "id": 8,
+    "x": 1306,
+    "y": 615,
+    "location": "Federal Triangle",
+    "area": "Federal Triangle",
+    "area_role": "area_loot",
+    "category": "regular_districts"
+  },
+  {
+    "id": 9,
+    "x": 1520,
+    "y": 473,
+    "location": "Judiciary Square",
+    "area": "Judiciary Square",
+    "area_role": "area_loot",
+    "category": "regular_districts"
+  },
+  {
+    "id": 10,
+    "x": 1756,
+    "y": 548,
+    "location": "Dark Zone East",
+    "area": "Dark Zone East",
+    "area_role": "area_loot",
+    "category": "dark_zones"
+  },
+  {
+    "id": 11,
+    "x": 822,
+    "y": 767,
+    "location": "West Potomac Park",
+    "area": "West Potomac Park",
+    "area_role": "area_loot",
+    "category": "regular_districts"
+  },
+  {
+    "id": 12,
+    "x": 1436,
+    "y": 763,
+    "location": "East Mall",
+    "area": "East Mall",
+    "area_role": "area_loot",
+    "category": "regular_districts"
+  },
+  {
+    "id": 13,
+    "x": 1178,
+    "y": 948,
+    "location": "Dark Zone South",
+    "area": "Dark Zone South",
+    "area_role": "area_loot",
+    "category": "dark_zones"
+  },
+  {
+    "id": 14,
+    "x": 1551,
+    "y": 927,
+    "location": "Southwest",
+    "area": "Southwest",
+    "area_role": "area_loot",
+    "category": "regular_districts"
+  },
+  {
+    "id": 17,
+    "x": 654,
+    "y": 296,
+    "location": "Federal Emergency Bunker",
+    "area": "West End",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 19,
+    "x": 853,
+    "y": 412,
+    "location": "Bank Headquarters",
+    "area": "Downtown West",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 20,
+    "x": 479,
+    "y": 481,
+    "location": "Potomac Event Center",
+    "area": "Foggy Bottom",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 21,
+    "x": 340,
+    "y": 651,
+    "location": "Roosevelt Island",
+    "area": "Roosevelt Island",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 22,
+    "x": 937,
+    "y": 571,
+    "location": "DCD Headquarters",
+    "area": "White House",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 25,
+    "x": 1245,
+    "y": 366,
+    "location": "Tens Nightclub: Zodiac",
+    "area": "Downtown East",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 26,
+    "x": 1267,
+    "y": 432,
+    "location": "Grand Washington Hotel",
+    "area": "Downtown East",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 27,
+    "x": 1401,
+    "y": 440,
+    "location": "District Union Arena",
+    "area": "Downtown East",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 30,
+    "x": 1233,
+    "y": 607,
+    "location": "Jefferson Trade Center",
+    "area": "Federal Triangle",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 31,
+    "x": 893,
+    "y": 779,
+    "location": "Tidal Basin",
+    "area": "West Potomac Park",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 32,
+    "x": 622,
+    "y": 781,
+    "location": "Lincoln Memorial",
+    "area": "West Potomac Park",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 33,
+    "x": 1480,
+    "y": 648,
+    "location": "ViewPoint Museum",
+    "area": "Federal Triangle",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 34,
+    "x": 1192,
+    "y": 733,
+    "location": "American History Museum",
+    "area": "East Mall",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 35,
+    "x": 1449,
+    "y": 843,
+    "location": "Air & Space Museum",
+    "area": "East Mall",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 36,
+    "x": 1723,
+    "y": 761,
+    "location": "Capitol Building",
+    "area": "Capitol Hill",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 39,
+    "x": 1377,
+    "y": 963,
+    "location": "Jefferson Plaza",
+    "area": "Southwest",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 40,
+    "x": 1589,
+    "y": 951,
+    "location": "Space Administration HQ",
+    "area": "Southwest",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 41,
+    "x": 1271,
+    "y": 226,
+    "location": "Coney Island Ballpark",
+    "area": "Coney Island",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 42,
+    "x": 1334,
+    "y": 226,
+    "location": "Coney Island Amusement Park",
+    "area": "Coney Island",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 43,
+    "x": 1435,
+    "y": 232,
+    "location": "Camp White Oak",
+    "area": "Camp White Oak",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 44,
+    "x": 1571,
+    "y": 230,
+    "location": "Manning National Zoo",
+    "area": "Manning National Zoo",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 47,
+    "x": 396,
+    "y": 801,
+    "location": "United Ironworks: General Anderson",
+    "area": "United Ironworks",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 48,
+    "x": 494,
+    "y": 984,
+    "location": "Washington National Airport: Bobby Guzmán",
+    "area": "Washington National Airport",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 49,
+    "x": 613,
+    "y": 921,
+    "location": "DARPA Research Labs",
+    "area": "The Pentagon",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 50,
+    "x": 632,
+    "y": 922,
+    "location": "The Pentagon",
+    "area": "The Pentagon",
+    "area_role": "activity",
+    "category": "activities"
+  },
+  {
+    "id": 51,
+    "x": 601,
+    "y": 988,
+    "location": "The Pentagon: The Director",
+    "area": "The Pentagon",
+    "area_role": "activity",
+    "category": "activities"
+  }
+]

@@ -1,24 +1,13 @@
-"""Geometric alignment of a screenshot to a map's reference coordinate frame.
+"""Fit a north-up similarity transform and warp the original RGB screenshot.
 
-Each map ships a set of reference SIFT landmarks (captured with the loot
-overlay off). At scan time we detect SIFT features in the uploaded shot, match
-them to the reference, and fit a north-up similarity transform (scale +
-translation only). The image is then warped into the canonical 2048x1152
-view the scorer expects.
-
-A single :class:`Aligner` handles every map; the per-map differences —
-how loose the match may be, whether to mask loot icons out of the query,
-whether to brighten dim blocks, and which zoom levels to retry — live in an
-:class:`AlignmentConfig`. Washington D.C. is simply the strict, single-scale,
-no-mask default; the newer city maps relax the thresholds and retry at several
-zoom levels because they carry fewer texture landmarks.
+City landmarks span multiple in-game lighting conditions. Only geometry sees
+the locally normalized greyscale image. D.C. keeps its original calibration.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 import cv2 as cv
 import numpy as np
@@ -26,7 +15,6 @@ from PIL import Image
 
 cv.setNumThreads(1)
 SIZE = (2048, 1152)
-IDENTITY = np.eye(2, 3)
 
 
 def detect_features(gray: np.ndarray, mask=None):
@@ -68,13 +56,12 @@ def color_mask(view_rgb: Image.Image) -> np.ndarray:
     return np.where(icon > 0, np.uint8(0), map_area)
 
 
-def lift_dim_blocks(view: Image.Image) -> Image.Image:
-    """Brighten dim western blocks (Central Park) for geometry only.
-
-    Loot is still matched in the original RGB; this grey image is used solely
-    to find alignment landmarks in an otherwise near-black region.
-    """
-    return view.convert("L").point(lambda x: (x - 16) * 3)
+def local_contrast(gray: Image.Image) -> Image.Image:
+    """Normalize against local brightness and contrast, as in the city references."""
+    pixels = np.asarray(gray, np.float32)
+    mean = cv.GaussianBlur(pixels, (0, 0), 12)
+    spread = np.sqrt(cv.GaussianBlur((pixels - mean) ** 2, (0, 0), 12)) + 4
+    return Image.fromarray(np.clip((pixels - mean) / spread * 48 + 128, 0, 255).astype(np.uint8))
 
 
 @dataclass
@@ -88,7 +75,7 @@ class AlignmentConfig:
     min_matches: int = 12
     scales: tuple[float, ...] = (1.0,)  # zoom levels to retry
     use_color_mask: bool = False
-    lift: Callable[[Image.Image], Image.Image] | None = None
+    normalize_light: bool = False
     failure_message: str = "Map not recognized. Use a full screenshot at the reference zoom."
 
 
@@ -98,13 +85,18 @@ class Aligner:
         with np.load(config.ref_npz, allow_pickle=False) as data:
             self.points = data["points"]
             self.desc = data["desc"].astype("f")
+        self.min_span = config.min_span
+        if config.normalize_light:
+            # Compact city maps cannot always cover the D.C. span.
+            self.min_span = np.minimum(config.min_span, 0.6 * np.ptp(self.points, axis=0))
 
-    def align(self, image: Image.Image):
+    def align(self, image: Image.Image, prepared=None):
         """Align ``image``, retrying at each configured zoom. Returns (view, geo)."""
         last_err = ValueError(self.config.failure_message)
         for scale in self.config.scales:
             try:
-                return self._try(self._zoom(image, scale))
+                query = self.prepare(image, scale) if prepared is None else prepared[scale].result()
+                return self._match(*query)
             except ValueError as exc:
                 last_err = exc
         raise last_err
@@ -126,32 +118,19 @@ class Aligner:
         x0, y0 = (w - cw) // 2, (h - ch) // 2
         return image.crop((x0, y0, x0 + cw, y0 + ch))
 
-    def _try(self, candidate: Image.Image):
-        """Attempt one scaled candidate; raise ValueError on failure."""
+    def prepare(self, image: Image.Image, scale: float):
+        """Build a reusable RGB view and its geometry features at one zoom."""
         cfg = self.config
-        if cfg.lift is not None:
-            view = candidate.resize(SIZE, Image.Resampling.LANCZOS)
-            qmask = color_mask(view) if cfg.use_color_mask else None
-            _, geo = self._match(cfg.lift(view), qmask)
-            matrix = np.asarray(geo["matrix"], dtype=float)
-            if not np.array_equal(matrix, IDENTITY):
-                view = Image.fromarray(
-                    cv.warpAffine(
-                        np.asarray(view), matrix, SIZE,
-                        flags=cv.INTER_CUBIC | cv.WARP_INVERSE_MAP,
-                    )
-                )
-            return view, geo
-        qmask = color_mask(candidate.resize(SIZE, Image.Resampling.LANCZOS)) if cfg.use_color_mask else None
-        return self._match(candidate, qmask)
+        view = self._zoom(image, scale).resize(SIZE, Image.Resampling.LANCZOS)
+        query_mask = color_mask(view) if cfg.use_color_mask else None
+        gray = view.convert("L")
+        if cfg.normalize_light:
+            gray = local_contrast(gray)
+        points, desc = detect_features(np.asarray(gray), query_mask)
+        return view, points, desc
 
-    # -- the core similarity fit ------------------------------------------
-
-    def _match(self, image: Image.Image, query_mask):
-        """Fit a north-up similarity transform. Preserved from the V18 Aligner."""
+    def _match(self, view, points, desc):
         cfg = self.config
-        view = image.resize(SIZE, Image.Resampling.LANCZOS)
-        points, desc = detect_features(np.asarray(view.convert("L")), query_mask)
         error = ValueError(cfg.failure_message)
         if desc is None or len(desc) < 2:
             raise error
@@ -173,8 +152,8 @@ class Aligner:
         if (
             len(inliers) < 12
             or len(inliers) < 0.35 * len(matches)
-            or np.any(np.ptp(inliers, axis=0) < cfg.min_span)
-            or np.any(np.ptp(dst_inliers, axis=0) < cfg.min_span)
+            or np.any(np.ptp(inliers, axis=0) < self.min_span)
+            or np.any(np.ptp(dst_inliers, axis=0) < self.min_span)
         ):
             raise error
         scale = mat[0, 0]

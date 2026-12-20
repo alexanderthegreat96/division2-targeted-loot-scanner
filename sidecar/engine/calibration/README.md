@@ -14,28 +14,25 @@ offline authoring logic that this repo can own by itself.
 | `landmarks.npz` | D.C. landmark build (see below) | reference SIFT descriptors, overlay-off |
 | `new-york.json`, `brooklyn.json`, `central-park.json` | hand-authored | per-city layouts (2560×1440 screenshot space) |
 | `new-york.npz`, `brooklyn.npz`, `central-park.npz` | per-city calibration build | reference SIFT descriptors per map |
+| `lock.npz` | ProtoTrack mission lock calibration | greyscale template and foreground mask |
 | `division2-assets.json` + icon files | game asset export | vendored under `sidecar/assets/division2` |
 
 ## Regenerating the reference descriptors (`*.npz`)
 
-The descriptor-building and interactive map-review page generation live in the
-**authoring repo** `div2-targeted-loot-scanner-py` (`global-target-loot/V18`
-and `V19`), because they depend on inputs that are intentionally *not* shipped
-with the sidecar:
+The current references come from ProtoTrack's online scanner, contributed
+by laurojillian. The sidecar only needs the checked-in JSON and NPZ files.
+Original screenshots and calibration caches stay outside the distribution.
 
-- the overlay-off / overlay-on **calibration screenshots** per map,
-- the D.C. control image `ProtoTrack-V17-Scanner/kontrolle.jpg`,
-- the HTML review templates (`review.template.html`, `map_ui.js`, …),
-- the PHP loot catalog used to cross-check mission names.
-
-The calibration process, in short:
-
-1. Capture a 2048×1152 overlay-off screenshot of each map.
-2. Detect SIFT landmarks over the map area, masking out loot-marker and
-   mission-marker discs so only stable building geometry is kept.
-3. Save the keypoints + descriptors to `<map>.npz`.
-4. Copy the resulting `.npz` (and any edited layout `.json`) into
-   `sidecar/engine/data/`.
+- Washington, D.C. retains the original 1,705 overlay-off SIFT landmarks.
+- For New York (1,831), Brooklyn (3,877) and Central Park (3,347), align the
+  reference frames to 2048 × 1152, mask HUD and marker positions, apply
+  `alignment.local_contrast` to greyscale and extract SIFT features at
+  half resolution. Combine points and descriptors from three in-game
+  lighting conditions in the same coordinate system. Plain greyscale
+  city descriptors are incompatible with this preprocessing.
+- `lock.calibrate_lock` averages three aligned crops of the locked Manning
+  National Zoo marker. Save its `template` and `mask` arrays in `lock.npz`.
+  Only the lock pixels are excluded from scoring.
 
 After copying new data in, re-run the verification harness (compare scan
 output against a captured baseline) before shipping.
