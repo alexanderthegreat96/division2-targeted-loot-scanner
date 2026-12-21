@@ -5,15 +5,15 @@ this before changing code. For user-facing documentation see `README.md`.
 
 ## What this project is
 
-A web tool that scans *The Division 2* full-map screenshots, recognises which
+A web tool that scans _The Division 2_ full-map screenshots, recognises which
 in-game map they belong to, reads the **Targeted Loot** available at each
 location, and stores that loot per day as JSON. A Go HTTP API fronts a Python
 computer-vision sidecar.
 
 ```
 Browser ──▶ Go API (:8080) ──▶ Python sidecar (:8820) ──▶ ScanEngine (OpenCV/numpy/PIL)
-            auth · storage ·     FastAPI/uvicorn ·          alignment + template matching
-            asset serving ·      /health gated on
+            auth · storage ·     FastAPI/uvicorn ·          localise (hybrid|SIFT)
+            asset serving ·      /health gated on          + template matching
             embedded web UI      model readiness
 ```
 
@@ -36,13 +36,16 @@ sidecar/
     images.py           decode + validate the screenshot
     catalog.py          Catalog: asset library -> template bank
     profiles.py         Location, MapProfile, loaders (DC + city maps)
-    alignment.py        Aligner + AlignmentConfig, color_mask, lift
+    alignment.py        Aligner + AlignmentConfig, color_mask, lift (SIFT path)
+    localize.py         HybridLocalizer: ONNX detector + point-set registration
     kernels.py          masked NCC primitives (plain/masked/soft)
     scoring.py          extract_fields, score_location, decide (verdicts)
-    engine.py           ScanEngine: detect() + scan()
+    engine.py           ScanEngine: detect() + scan() + _load_localizer()
     paths.py            shared filesystem locations
     data/               reference data (see "Data" below)
     calibration/        OFFLINE-ONLY authoring helpers; never imported at runtime
+  models/               shipped ONNX localiser (best.onnx), committed
+  ai_engine/            OFFLINE-ONLY localiser training/research; not in the image
   assets/division2/     vendored icon library (served at /assets/)
 
 Dockerfile.api          static Go build, non-root runtime
@@ -106,19 +109,41 @@ per-map differences (green-channel mode, correlation mode, masking obstacles,
 Pentagon soft-weights, alignment params) are declared as **data on the
 Location/MapProfile**, not branches.
 
+**The learned localiser changes *localisation* only, never *identity*.** The
+hybrid (`localize.py`) swaps SIFT alignment for detector+registration, but the
+canonical view, the template bank, the scorer, and `rules.json` are untouched —
+so a hybrid scan must match a SIFT scan on shots both handle (verified ~parity
+on the anchor). Keep it that way: don't make loot identity depend on the model.
+`localize.py` is the single production source; the `ai_engine/` scripts
+re-export it (and are training-only — never imported by the server).
+
+**Tuning `rules.json`.** It's data, but it's still calibrated — validate against
+the baseline. A useful invariant: easing a `clear` fallback (or adding one) can
+only *add* `candidate`s, never break an existing one, so it's a safe lever;
+lowering `score`/`margin` can surface wrong confident answers. Measure exactly
+which locations a change flips across all sample shots (and check for
+regressions) before committing. Boundary cases are pinned in
+`sidecar/tests/test_engine.py::RulesTest`. User-facing docs for the schema,
+localiser toggle, and loot authoring live in `README.md`.
+
 ## Scanning pipeline (how a scan works)
 
 1. **Decode + validate** (`images.py`): single-frame 16:9, ≥1280×720, ≤25 MiB,
    ≤9.5 MP. User-facing error messages on rejection.
-2. **Align** (`alignment.py`): SIFT features → match to the map's reference
-   landmarks → fit a north-up similarity transform → warp into the canonical
-   2048×1152 view. D.C. is strict/single-scale; city maps retry at several
-   zoom levels, mask out loot icons (`color_mask`), and Central Park brightens
-   dim blocks for geometry only.
-3. **Detect** (`auto`, `engine.py`): every map's alignment is attempted **in
-   parallel** (OpenCV releases the GIL); a **unique** match is required, else
-   the shot is rejected. This uniqueness is a correctness property — don't
-   weaken it for one hard screenshot.
+2. **Localise** → canonical 2048×1152 view. Two interchangeable paths feed the
+   **same** scorer and produce the **same** result shape:
+   - **Hybrid** (`localize.py`, default): ONNX marker detector → point-set
+     registration fits the map layout → warp. Robust to dim/off-resolution;
+     recognises shots SIFT rejects. Toggled by `HYBRID_MODEL` (see Config).
+   - **SIFT** (`alignment.py`): features → match reference landmarks → north-up
+     similarity transform → warp. D.C. strict/single-scale; city maps retry
+     zoom levels, mask out loot icons (`color_mask`), Central Park brightens
+     dim blocks for geometry only.
+3. **Detect** (`auto`, `engine.py`): for SIFT, every map's alignment is attempted
+   **in parallel** (OpenCV releases the GIL) and a **unique** match is required,
+   else the shot is rejected — a correctness property, don't weaken it. For the
+   hybrid, registration fits every map's layout to the detected markers and picks
+   the best (needs ≥ `MIN_INLIERS`).
 4. **Score** each `Location` (`scoring.py`): extract a 2-channel (white/green)
    48×48 patch → masked normalized cross-correlation against the template bank
    → percentile strength scaling → top-3 → `decide()` verdict.
@@ -142,17 +167,24 @@ Keys: `DIV2_HOST`, `DIV2_PORT`, `DIV2_USERNAME`, `DIV2_PASSWORD`
 The sidecar address is **stack-internal** (`DIV2_SIDECAR_ADDR`, default
 `sidecar:8820`) — set by compose, not a user-facing knob.
 
+`HYBRID_MODEL` is read by the **Python sidecar** (not the Go config): path to
+the ONNX localiser. Unset → the shipped `sidecar/models/best.onnx` is used if
+present (hybrid on by default); empty → classic SIFT. In compose it comes from
+`.env` as `${HYBRID_MODEL-/app/models/best.onnx}` (single-dash, so an empty
+value disables it). `onnxruntime` is an optional dep; a missing model or missing
+`onnxruntime` logs and degrades to SIFT.
+
 ## Data
 
 `sidecar/engine/data/` is read-only at runtime (loaded once at startup):
 
-| File | Purpose |
-|------|---------|
-| `positions.json`, `excluded.json` | D.C. location + exclusion coords (2048×1152) |
-| `rules.json`, `labels.json`, `aliases.json` | verdict thresholds, icon naming |
-| `landmarks.npz` | D.C. reference SIFT descriptors |
-| `new-york.json` / `brooklyn.json` / `central-park.json` | city layouts (2560×1440) |
-| `*.npz` (per city) | per-map reference SIFT descriptors |
+| File                                                    | Purpose                                      |
+| ------------------------------------------------------- | -------------------------------------------- |
+| `positions.json`, `excluded.json`                       | D.C. location + exclusion coords (2048×1152) |
+| `rules.json`, `labels.json`, `aliases.json`             | verdict thresholds, icon naming              |
+| `landmarks.npz`                                         | D.C. reference SIFT descriptors              |
+| `new-york.json` / `brooklyn.json` / `central-park.json` | city layouts (2560×1440)                     |
+| `*.npz` (per city)                                      | per-map reference SIFT descriptors           |
 
 Icon assets are vendored under `sidecar/assets/division2/`.
 
@@ -174,7 +206,7 @@ returns the newest file (filenames sort chronologically). Within a map,
 
 ## Conventions
 
-- House style follows the sibling `isac-division2-api-go` repo: explicit
+- House style follows a stable, well tested project and we utilize:
   compose `name:`, `container_name`, `env_file`+`environment`, healthchecks on
   both services, `restart: unless-stopped`, static `CGO_ENABLED=0` Go build
   with `-ldflags "-X main.version=..."`, non-root runtime, Makefile with

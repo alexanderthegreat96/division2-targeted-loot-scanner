@@ -23,654 +23,637 @@ the loot icon images.
 
 ## Preview API Output
 
-The example below predates the confidence changes. New scans put uncertain
-matches under `suggestion` and leave `loot` empty. Check `status` when reading
-older files, where `loot` can contain an unconfirmed guess.
-
-An archived `GET /api/loot` response — one day's targeted loot across all four
-maps (D.C., New York, Brooklyn, Central Park), each location keyed by its
-in-game name:
+A real `GET /api/loot` response — one day's targeted loot across all four maps
+(D.C., New York, Brooklyn, Central Park), each location keyed by its in-game
+name. Confident reads (`candidate`) populate `loot`/`itemId`; uncertain ones
+(`unknown`/`review`/`ambiguous`) leave `loot` empty and carry a best-guess
+`suggestion` plus `warnings` — see **Downtown West** and **The Pentagon** in the
+D.C. block below.
 
 <details>
 <summary><b><code>GET /api/loot</code></b> — full response (click to expand)</summary>
 
 ```json
 {
-  "date": "2026-12-18",
-  "updated": "2026-12-18T20:19:44.740871454Z",
+  "date": "2026-12-21",
+  "updated": "2026-12-21T21:10:21.584849766Z",
   "maps": {
     "bk": {
       "map": "bk",
       "name": "Brooklyn",
-      "scannedAt": "2026-12-18T20:17:25.319995857Z",
-      "imageHash": "74a167d5eeefe3c34f9da80e25c0f2bcb6b30963b74f7665ea5eb93a2e833259",
+      "scannedAt": "2026-12-21T11:40:10.505291805Z",
+      "imageHash": "42b0ed49dde9b6cbcde86a522a22aba393a2811a9b1a6937bfc6aa8035e5180e",
       "locations": {
         "Army Terminal": {
           "marker": "7",
           "status": "candidate",
-          "loot": "Eclipse Protocol",
-          "itemId": "eclipseprotocol",
+          "loot": "Virtuoso",
+          "itemId": "virtuoso",
           "group": "gearsets",
-          "asset": "/assets/division2/gearsets/eclipseprotocol.png",
-          "score": 0.9084
+          "asset": "/assets/division2/gearsets/virtuoso.png",
+          "score": 0.9543,
+          "margin": 0.4333
         },
         "Bridge Park Pier": {
           "marker": "3",
           "status": "candidate",
-          "loot": "Edelweiss GpZ",
-          "itemId": "edelweissgpz",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/edelweissgpz.png",
-          "score": 0.9065
+          "loot": "Tip of the Spear",
+          "itemId": "tipofthespear",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/tipofthespear.png",
+          "score": 0.9102,
+          "margin": 0.2647
         },
         "Brooklyn Heights": {
           "marker": "B",
+          "status": "candidate",
+          "loot": "Lengmo",
+          "itemId": "lengmo",
+          "group": "brandsets",
+          "asset": "/assets/division2/brandsets/lengmo.png",
+          "score": 0.8802,
+          "margin": 0.2078
+        },
+        "CERA Clinic": {
+          "marker": "2",
+          "status": "candidate",
+          "loot": "Kneepads",
+          "itemId": "kneepads",
+          "group": "gear",
+          "asset": "/assets/division2/gear/kneepads.png",
+          "score": 0.9392,
+          "margin": 0.278
+        },
+        "Clark Street": {
+          "marker": "4",
+          "status": "candidate",
+          "loot": "Future Initiative",
+          "itemId": "futureinitiative",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/futureinitiative.png",
+          "score": 0.9636,
+          "margin": 0.4746
+        },
+        "DUMBO": {
+          "marker": "A",
+          "status": "candidate",
+          "loot": "Heartbreaker",
+          "itemId": "heartbreaker",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/heartbreaker.png",
+          "score": 0.9244,
+          "margin": 0.3091
+        },
+        "DUMBO Skate Park": {
+          "marker": "1",
           "status": "candidate",
           "loot": "Zwiadowka Sp. z o.o.",
           "itemId": "zwiadowkaspzoo",
           "group": "brandsets",
           "asset": "/assets/division2/brandsets/zwiadowkaspzoo.png",
-          "score": 0.892
-        },
-        "CERA Clinic": {
-          "marker": "2",
-          "status": "candidate",
-          "loot": "Negotiator’s Dilemma",
-          "itemId": "negotiatorsdilemma",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/negotiatorsdilemma.png",
-          "score": 0.9421
-        },
-        "Clark Street": {
-          "marker": "4",
-          "status": "candidate",
-          "loot": "Habsburg Guard",
-          "itemId": "habsburgguard",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/habsburgguard.png",
-          "score": 0.9355
-        },
-        "DUMBO": {
-          "marker": "A",
-          "status": "candidate",
-          "loot": "Brazos de Arcabuz",
-          "itemId": "brazosdearcabuz",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/brazosdearcabuz.png",
-          "score": 0.8645
-        },
-        "DUMBO Skate Park": {
-          "marker": "1",
-          "status": "candidate",
-          "loot": "Core Strength",
-          "itemId": "corestrength",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/corestrength.png",
-          "score": 0.9588
+          "score": 0.8985,
+          "margin": 0.2939
         },
         "H5 Refinery": {
           "marker": "5",
           "status": "candidate",
-          "loot": "Aces & Eights",
-          "itemId": "aceseights",
+          "loot": "True Patriot",
+          "itemId": "truepatriot",
           "group": "gearsets",
-          "asset": "/assets/division2/gearsets/aceseights.png",
-          "score": 0.9646
+          "asset": "/assets/division2/gearsets/truepatriot.png",
+          "score": 0.9408,
+          "margin": 0.285
         },
         "The Art Museum": {
           "marker": "6",
           "status": "candidate",
-          "loot": "Providence Defense",
-          "itemId": "providencedefense",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/providencedefense.png",
-          "score": 0.9474
+          "loot": "Eclipse Protocol",
+          "itemId": "eclipseprotocol",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/eclipseprotocol.png",
+          "score": 0.9124,
+          "margin": 0.3886
         }
       }
     },
     "cp": {
       "map": "cp",
       "name": "Central Park",
-      "scannedAt": "2026-12-18T20:16:26.059924059Z",
-      "imageHash": "525fb338f0408e92dcf30d3ce1fe94a55622ca2c74c3fe6cfef0529351011cd7",
+      "scannedAt": "2026-12-21T11:40:00.937491285Z",
+      "imageHash": "7b86c4a89a83ad27b63cf59d547dcd9f2de76d2ceb6d3beddc77888957def56a",
       "locations": {
         "Central Park": {
           "marker": "4",
           "status": "candidate",
-          "loot": "Gila Guard",
-          "itemId": "gilaguard",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/gilaguard.png",
-          "score": 0.9085
+          "loot": "Umbra Initiative",
+          "itemId": "umbrainitiative",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/umbrainitiative.png",
+          "score": 0.9451,
+          "margin": 0.424
         },
         "Dakota District": {
           "marker": "A",
           "status": "candidate",
-          "loot": "Richter & Kaiser GmbH",
-          "itemId": "richterkaisergmbh",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/richterkaisergmbh.png",
-          "score": 0.9777
+          "loot": "Marksman Rifles",
+          "itemId": "mmr",
+          "group": "weapons",
+          "asset": "/assets/division2/weapons/mmr.png",
+          "score": 0.9494,
+          "margin": 0.1602
         },
         "Lincoln Center": {
           "marker": "6",
+          "status": "candidate",
+          "loot": "Chest Pieces",
+          "itemId": "chest",
+          "group": "gear",
+          "asset": "/assets/division2/gear/chest.png",
+          "score": 0.9734,
+          "margin": 0.2749
+        },
+        "Lincoln Square": {
+          "marker": "B",
           "status": "candidate",
           "loot": "Shotguns",
           "itemId": "shotgun",
           "group": "weapons",
           "asset": "/assets/division2/weapons/shotgun.png",
-          "score": 0.9728
-        },
-        "Lincoln Square": {
-          "marker": "B",
-          "status": "candidate",
-          "loot": "Measured Assembly",
-          "itemId": "measuredassembly",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/measuredassembly.png",
-          "score": 0.9656
+          "score": 0.9708,
+          "margin": 0.1894
         },
         "Matthew May College of Criminal Justice": {
           "marker": "3",
           "status": "candidate",
-          "loot": "Shiny Monkey Gear",
-          "itemId": "shinymonkeygear",
+          "loot": "Imminence Armaments",
+          "itemId": "imminencearmaments",
           "group": "brandsets",
-          "asset": "/assets/division2/brandsets/shinymonkeygear.png",
-          "score": 0.817
+          "asset": "/assets/division2/brandsets/imminencearmaments.png",
+          "score": 0.878,
+          "margin": 0.2628
         },
         "Natural History Museum of New York": {
           "marker": "5",
-          "status": "candidate",
-          "loot": "Badger Tuff",
-          "itemId": "badgertuff",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/badgertuff.png",
-          "score": 0.9584
-        },
-        "One Columbus Circle": {
-          "marker": "7",
           "status": "candidate",
           "loot": "Brazos de Arcabuz",
           "itemId": "brazosdearcabuz",
           "group": "brandsets",
           "asset": "/assets/division2/brandsets/brazosdearcabuz.png",
-          "score": 0.9167
+          "score": 0.9173,
+          "margin": 0.2926
+        },
+        "One Columbus Circle": {
+          "marker": "7",
+          "status": "candidate",
+          "loot": "Edelweiss GpZ",
+          "itemId": "edelweissgpz",
+          "group": "brandsets",
+          "asset": "/assets/division2/brandsets/edelweissgpz.png",
+          "score": 0.8871,
+          "margin": 0.3533
         },
         "The Apthorp": {
           "marker": "1",
           "status": "candidate",
-          "loot": "Masks",
-          "itemId": "mask",
-          "group": "gear",
-          "asset": "/assets/division2/gear/mask.png",
-          "score": 0.9673
+          "loot": "Uzina Getica",
+          "itemId": "uzinagetica",
+          "group": "brandsets",
+          "asset": "/assets/division2/brandsets/uzinagetica.png",
+          "score": 0.9637,
+          "margin": 0.2526
         },
         "The Majestic": {
           "marker": "2",
           "status": "candidate",
-          "loot": "Empress International",
-          "itemId": "empressinternational",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/empressinternational.png",
-          "score": 0.8836
+          "loot": "Heartbreaker",
+          "itemId": "heartbreaker",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/heartbreaker.png",
+          "score": 0.9919,
+          "margin": 0.3566
         }
       }
     },
     "dc": {
       "map": "dc",
       "name": "Washington, D.C.",
-      "scannedAt": "2026-12-18T20:19:44.740871454Z",
-      "imageHash": "daacc774a620a8f9b79845481d785827747dcbe9224172f98158014ab96e6f64",
+      "scannedAt": "2026-12-21T21:10:21.584849766Z",
+      "imageHash": "c57755f05a15c6f0f46b437d1e1b520b0f09aea221bc81ec4b982a9b5ced435c",
       "locations": {
         "Air & Space Museum": {
           "marker": "35",
-          "status": "candidate",
-          "loot": "Cavalier",
-          "itemId": "cavalier",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/cavalier.png",
-          "score": 0.9039
-        },
-        "American History Museum": {
-          "marker": "34",
-          "status": "candidate",
-          "loot": "Ortiz: Reficere",
-          "itemId": "ortizreficere",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/ortizreficere.png",
-          "score": 0.8984
-        },
-        "Bank Headquarters": {
-          "marker": "19",
-          "status": "unknown",
-          "loot": "Edelweiss GpZ",
-          "itemId": "edelweissgpz",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/edelweissgpz.png",
-          "score": 0.6632
-        },
-        "Camp White Oak": {
-          "marker": "43",
-          "status": "unknown",
-          "loot": "Tip of the Spear",
-          "itemId": "tipofthespear",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/tipofthespear.png",
-          "score": 0.6075
-        },
-        "Capitol Building": {
-          "marker": "36",
-          "status": "candidate",
-          "loot": "Hotshot",
-          "itemId": "hotshot",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/hotshot.png",
-          "score": 0.887
-        },
-        "Coney Island Amusement Park": {
-          "marker": "42",
-          "status": "unknown",
-          "loot": "Richter & Kaiser GmbH",
-          "itemId": "richterkaisergmbh",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/richterkaisergmbh.png",
-          "score": 0.7318
-        },
-        "Coney Island Ballpark": {
-          "marker": "41",
-          "status": "unknown",
-          "loot": "Core Exercise",
-          "itemId": "coreexercise",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/coreexercise.png",
-          "score": 0.6077
-        },
-        "Constitution Hall": {
-          "marker": "5",
-          "status": "candidate",
-          "loot": "Unit Alloys",
-          "itemId": "unitalloys",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/unitalloys.png",
-          "score": 0.9092
-        },
-        "DARPA Research Labs": {
-          "marker": "49",
-          "status": "candidate",
-          "loot": "Chest Pieces",
-          "itemId": "chest",
-          "group": "gear",
-          "asset": "/assets/division2/gear/chest.png",
-          "score": 0.8814
-        },
-        "DCD Headquarters": {
-          "marker": "22",
-          "status": "unknown",
-          "loot": "Ortiz: Exuro",
-          "itemId": "ortizexuro",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/ortizexuro.png",
-          "score": 0.6137
-        },
-        "Dark Zone East": {
-          "marker": "10",
-          "status": "unknown",
-          "loot": "Urban Lookout",
-          "itemId": "urbanlookout",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/urbanlookout.png",
-          "score": 0.6354
-        },
-        "Dark Zone South": {
-          "marker": "13",
           "status": "candidate",
           "loot": "Light Machine Guns",
           "itemId": "lmg",
           "group": "weapons",
           "asset": "/assets/division2/weapons/lmg.png",
-          "score": 0.921
+          "score": 0.9453,
+          "margin": 0.0924
         },
-        "Dark Zone West": {
-          "marker": "1",
-          "status": "ambiguous",
-          "loot": "Ember Engine",
-          "itemId": "emberengine",
+        "American History Museum": {
+          "marker": "34",
+          "status": "candidate",
+          "loot": "Umbra Initiative",
+          "itemId": "umbrainitiative",
           "group": "gearsets",
-          "asset": "/assets/division2/gearsets/emberengine.png",
-          "score": 0.8037
+          "asset": "/assets/division2/gearsets/umbrainitiative.png",
+          "score": 0.9124,
+          "margin": 0.3373
         },
-        "District Union Arena": {
-          "marker": "27",
+        "Bank Headquarters": {
+          "marker": "19",
+          "status": "candidate",
+          "loot": "Chest Pieces",
+          "itemId": "chest",
+          "group": "gear",
+          "asset": "/assets/division2/gear/chest.png",
+          "score": 0.9171,
+          "margin": 0.2161
+        },
+        "Camp White Oak": {
+          "marker": "43",
+          "status": "candidate",
+          "loot": "Hunter’s Fury",
+          "itemId": "huntersfury",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/huntersfury.png",
+          "score": 0.9644,
+          "margin": 0.2411
+        },
+        "Capitol Building": {
+          "marker": "36",
+          "status": "candidate",
+          "loot": "Submachine Guns",
+          "itemId": "smg",
+          "group": "weapons",
+          "asset": "/assets/division2/weapons/smg.png",
+          "score": 0.966,
+          "margin": 0.1524
+        },
+        "Coney Island Amusement Park": {
+          "marker": "42",
           "status": "candidate",
           "loot": "Wyvern Wear",
           "itemId": "wyvernwear",
           "group": "brandsets",
           "asset": "/assets/division2/brandsets/wyvernwear.png",
-          "score": 0.9273
+          "score": 0.9811,
+          "margin": 0.295
         },
-        "Downtown East": {
-          "marker": "7",
+        "Coney Island Ballpark": {
+          "marker": "41",
           "status": "candidate",
-          "loot": "Holsters",
-          "itemId": "holster",
-          "group": "gear",
-          "asset": "/assets/division2/gear/holster.png",
-          "score": 0.9193
-        },
-        "Downtown West": {
-          "marker": "4",
-          "status": "candidate",
-          "loot": "Kneepads",
-          "itemId": "kneepads",
-          "group": "gear",
-          "asset": "/assets/division2/gear/kneepads.png",
-          "score": 0.8554
-        },
-        "East Mall": {
-          "marker": "12",
-          "status": "candidate",
-          "loot": "Legatus S.p.A.",
-          "itemId": "legatusspa",
+          "loot": "Overlord Armaments",
+          "itemId": "overlordarmaments",
           "group": "brandsets",
-          "asset": "/assets/division2/brandsets/legatusspa.png",
-          "score": 0.8542
+          "asset": "/assets/division2/brandsets/overlordarmaments.png",
+          "score": 0.9658,
+          "margin": 0.3206
         },
-        "Federal Emergency Bunker": {
-          "marker": "17",
+        "Constitution Hall": {
+          "marker": "5",
+          "status": "candidate",
+          "loot": "Cavalier",
+          "itemId": "cavalier",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/cavalier.png",
+          "score": 0.9142,
+          "margin": 0.4173
+        },
+        "DARPA Research Labs": {
+          "marker": "49",
+          "status": "candidate",
+          "loot": "Gila Guard",
+          "itemId": "gilaguard",
+          "group": "brandsets",
+          "asset": "/assets/division2/brandsets/gilaguard.png",
+          "score": 0.8684,
+          "margin": 0.3123
+        },
+        "DCD Headquarters": {
+          "marker": "22",
           "status": "candidate",
           "loot": "Royal Works",
           "itemId": "royalworks",
           "group": "brandsets",
           "asset": "/assets/division2/brandsets/royalworks.png",
-          "score": 0.8314
+          "score": 0.8966,
+          "margin": 0.2507
         },
-        "Federal Triangle": {
-          "marker": "8",
+        "Dark Zone East": {
+          "marker": "10",
           "status": "candidate",
-          "loot": "Hard Wired",
-          "itemId": "hardwired",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/hardwired.png",
-          "score": 0.9671
+          "loot": "Pistols",
+          "itemId": "pistol",
+          "group": "weapons",
+          "asset": "/assets/division2/weapons/pistol.png",
+          "score": 0.9428,
+          "margin": 0.2584
         },
-        "Foggy Bottom": {
-          "marker": "3",
+        "Dark Zone South": {
+          "marker": "13",
           "status": "candidate",
-          "loot": "Habsburg Guard",
-          "itemId": "habsburgguard",
+          "loot": "Fenris Group AB",
+          "itemId": "fenrisgroupab",
           "group": "brandsets",
-          "asset": "/assets/division2/brandsets/habsburgguard.png",
-          "score": 0.8037
+          "asset": "/assets/division2/brandsets/fenrisgroupab.png",
+          "score": 0.7998,
+          "margin": 0.2822
         },
-        "Grand Washington Hotel": {
-          "marker": "26",
-          "status": "unknown",
-          "loot": "Negotiator’s Dilemma",
-          "itemId": "negotiatorsdilemma",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/negotiatorsdilemma.png",
-          "score": 0.7352
-        },
-        "Jefferson Plaza": {
-          "marker": "39",
+        "Dark Zone West": {
+          "marker": "1",
           "status": "candidate",
-          "loot": "Golan Gear Ltd.",
-          "itemId": "golangearltd",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/golangearltd.png",
-          "score": 0.9015
-        },
-        "Jefferson Trade Center": {
-          "marker": "30",
-          "status": "candidate",
-          "loot": "Petrov Defense Group",
-          "itemId": "petrovdefensegroup",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/petrovdefensegroup.png",
-          "score": 0.8493
-        },
-        "Judiciary Square": {
-          "marker": "9",
-          "status": "candidate",
-          "loot": "Gloves",
-          "itemId": "gloves",
-          "group": "gear",
-          "asset": "/assets/division2/gear/gloves.png",
-          "score": 0.8742
-        },
-        "Lincoln Memorial": {
-          "marker": "32",
-          "status": "candidate",
-          "loot": "Foundry Bulwark",
-          "itemId": "foundrybulwark",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/foundrybulwark.png",
-          "score": 0.8088
-        },
-        "Manning National Zoo": {
-          "marker": "44",
-          "status": "unknown",
           "loot": "Grupo Sombra S.A.",
           "itemId": "gruposombrasa",
           "group": "brandsets",
           "asset": "/assets/division2/brandsets/gruposombrasa.png",
-          "score": 0.654
+          "score": 0.9071,
+          "margin": 0.2026
         },
-        "Potomac Event Center": {
-          "marker": "20",
-          "status": "review",
-          "loot": "Rigger",
-          "itemId": "rigger",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/rigger.png",
-          "score": 0.7685
-        },
-        "Roosevelt Island": {
-          "marker": "21",
-          "status": "ambiguous",
-          "loot": "Ember Engine",
-          "itemId": "emberengine",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/emberengine.png",
-          "score": 0.7975
-        },
-        "Southwest": {
-          "marker": "14",
+        "District Union Arena": {
+          "marker": "27",
           "status": "candidate",
-          "loot": "Walker, Harris & Co.",
-          "itemId": "walkerharrisco",
+          "loot": "Brazos de Arcabuz",
+          "itemId": "brazosdearcabuz",
           "group": "brandsets",
-          "asset": "/assets/division2/brandsets/walkerharrisco.png",
-          "score": 0.8352
+          "asset": "/assets/division2/brandsets/brazosdearcabuz.png",
+          "score": 0.8709,
+          "margin": 0.3296
         },
-        "Space Administration HQ": {
-          "marker": "40",
-          "status": "unknown",
-          "loot": "Lengmo",
-          "itemId": "lengmo",
+        "Downtown East": {
+          "marker": "7",
+          "status": "candidate",
+          "loot": "Palisade Steelworks",
+          "itemId": "palisadesteelworks",
           "group": "brandsets",
-          "asset": "/assets/division2/brandsets/lengmo.png",
-          "score": 0.6158
+          "asset": "/assets/division2/brandsets/palisadesteelworks.png",
+          "score": 0.752,
+          "margin": 0.2484
         },
-        "Tens Nightclub: Zodiac": {
-          "marker": "25",
-          "status": "review",
-          "loot": "Assault Rifles",
-          "itemId": "ar",
-          "group": "weapons",
-          "asset": "/assets/division2/weapons/ar.png",
-          "score": 0.8642
-        },
-        "The Pentagon": {
-          "marker": "50",
-          "status": "candidate",
-          "loot": "Skill Mods",
-          "itemId": "skillmod",
-          "group": "gear",
-          "asset": "/assets/division2/gear/skillmod.png",
-          "score": 0.8151
-        },
-        "The Pentagon: The Director": {
-          "marker": "51",
+        "Downtown West": {
+          "marker": "4",
           "status": "unknown",
-          "loot": "Backpacks",
-          "itemId": "backpack",
-          "group": "gear",
-          "asset": "/assets/division2/gear/backpack.png",
-          "score": 0.7298
+          "loot": "",
+          "score": 0.7017,
+          "margin": 0.2983,
+          "warnings": [
+            "Weak signal"
+          ],
+          "suggestion": {
+            "item_id": "skillmod",
+            "name": "Skill Mods",
+            "group": "gear",
+            "asset": "/assets/division2/gear/skillmod.png",
+            "score": 0.7017
+          }
         },
-        "Tidal Basin": {
-          "marker": "31",
-          "status": "candidate",
-          "loot": "Refactor",
-          "itemId": "refactor",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/refactor.png",
-          "score": 0.8732
-        },
-        "United Ironworks: General Anderson": {
-          "marker": "47",
-          "status": "candidate",
-          "loot": "Measured Assembly",
-          "itemId": "measuredassembly",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/measuredassembly.png",
-          "score": 0.7928
-        },
-        "ViewPoint Museum": {
-          "marker": "33",
-          "status": "unknown",
-          "loot": "Kneepads",
-          "itemId": "kneepads",
-          "group": "gear",
-          "asset": "/assets/division2/gear/kneepads.png",
-          "score": 0.6526
-        },
-        "Washington National Airport: Bobby Guzmán": {
-          "marker": "48",
-          "status": "unknown",
-          "loot": "Umbra Initiative",
-          "itemId": "umbrainitiative",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/umbrainitiative.png",
-          "score": 0.6888
-        },
-        "West End": {
-          "marker": "2",
-          "status": "candidate",
-          "loot": "Overlord Armaments",
-          "itemId": "overlordarmaments",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/overlordarmaments.png",
-          "score": 0.7528
-        },
-        "West Potomac Park": {
-          "marker": "11",
+        "East Mall": {
+          "marker": "12",
           "status": "candidate",
           "loot": "Alps Summit Armament",
           "itemId": "alpssummitarmaments",
           "group": "brandsets",
           "asset": "/assets/division2/brandsets/alpssummitarmaments.png",
-          "score": 0.8166
+          "score": 0.8624,
+          "margin": 0.3704
         },
-        "White House": {
-          "marker": "6",
+        "Federal Emergency Bunker": {
+          "marker": "17",
           "status": "candidate",
-          "loot": "Heartbreaker",
-          "itemId": "heartbreaker",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/heartbreaker.png",
-          "score": 0.9497
-        }
-      }
-    },
-    "ny": {
-      "map": "ny",
-      "name": "New York",
-      "scannedAt": "2026-12-18T20:17:06.86614941Z",
-      "imageHash": "ce3150564b7c1c07cbd36c04bc91629516fe5687123f75b5b48f175d88a32215",
-      "locations": {
-        "Battery Park": {
-          "marker": "C",
+          "loot": "Kneepads",
+          "itemId": "kneepads",
+          "group": "gear",
+          "asset": "/assets/division2/gear/kneepads.png",
+          "score": 0.9146,
+          "margin": 0.2152
+        },
+        "Federal Triangle": {
+          "marker": "8",
           "status": "candidate",
-          "loot": "Belstone Armory",
-          "itemId": "belstonearmory",
+          "loot": "Airaldi Holdings",
+          "itemId": "airaldiholdings",
           "group": "brandsets",
-          "asset": "/assets/division2/brandsets/belstonearmory.png",
-          "score": 0.9063
+          "asset": "/assets/division2/brandsets/airaldiholdings.png",
+          "score": 0.7398,
+          "margin": 0.2093
         },
-        "Civic Center": {
-          "marker": "A",
-          "status": "candidate",
-          "loot": "Striker’s Battlegear",
-          "itemId": "strikersbattlegear",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/strikersbattlegear.png",
-          "score": 0.9203
-        },
-        "Financial District": {
-          "marker": "D",
-          "status": "candidate",
-          "loot": "Petrov Defense Group",
-          "itemId": "petrovdefensegroup",
-          "group": "brandsets",
-          "asset": "/assets/division2/brandsets/petrovdefensegroup.png",
-          "score": 0.9474
-        },
-        "Liberty Island": {
-          "marker": "5",
-          "status": "ambiguous",
-          "loot": "Ember Engine",
-          "itemId": "emberengine",
-          "group": "gearsets",
-          "asset": "/assets/division2/gearsets/emberengine.png",
-          "score": 0.9851
-        },
-        "Pathway Park": {
+        "Foggy Bottom": {
           "marker": "3",
           "status": "candidate",
-          "loot": "Tipping Scales",
-          "itemId": "tippingscales",
+          "loot": "Richter & Kaiser GmbH",
+          "itemId": "richterkaisergmbh",
+          "group": "brandsets",
+          "asset": "/assets/division2/brandsets/richterkaisergmbh.png",
+          "score": 0.8124,
+          "margin": 0.2446
+        },
+        "Grand Washington Hotel": {
+          "marker": "26",
+          "status": "candidate",
+          "loot": "Lengmo",
+          "itemId": "lengmo",
+          "group": "brandsets",
+          "asset": "/assets/division2/brandsets/lengmo.png",
+          "score": 0.8054,
+          "margin": 0.1605
+        },
+        "Jefferson Plaza": {
+          "marker": "39",
+          "status": "candidate",
+          "loot": "Future Initiative",
+          "itemId": "futureinitiative",
           "group": "gearsets",
-          "asset": "/assets/division2/gearsets/tippingscales.png",
-          "score": 0.8809
+          "asset": "/assets/division2/gearsets/futureinitiative.png",
+          "score": 0.9685,
+          "margin": 0.3955
         },
-        "Stranded Tanker": {
-          "marker": "2",
+        "Jefferson Trade Center": {
+          "marker": "30",
           "status": "candidate",
-          "loot": "Wyvern Wear",
-          "itemId": "wyvernwear",
+          "loot": "Unit Alloys",
+          "itemId": "unitalloys",
           "group": "brandsets",
-          "asset": "/assets/division2/brandsets/wyvernwear.png",
-          "score": 0.9605
+          "asset": "/assets/division2/brandsets/unitalloys.png",
+          "score": 0.9399,
+          "margin": 0.3028
         },
-        "The Tombs": {
-          "marker": "1",
+        "Judiciary Square": {
+          "marker": "9",
           "status": "candidate",
-          "loot": "Overlord Armaments",
-          "itemId": "overlordarmaments",
+          "loot": "China Light Industries Corporation",
+          "itemId": "chinalightindustriescorporation",
           "group": "brandsets",
-          "asset": "/assets/division2/brandsets/overlordarmaments.png",
-          "score": 0.8704
+          "asset": "/assets/division2/brandsets/chinalightindustriescorporation.png",
+          "score": 0.8292,
+          "margin": 0.2521
         },
-        "Two Bridges": {
-          "marker": "B",
+        "Lincoln Memorial": {
+          "marker": "32",
           "status": "candidate",
-          "loot": "Holsters",
-          "itemId": "holster",
-          "group": "gear",
-          "asset": "/assets/division2/gear/holster.png",
-          "score": 0.8937
+          "loot": "Core Strength",
+          "itemId": "corestrength",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/corestrength.png",
+          "score": 0.9688,
+          "margin": 0.3511
         },
-        "Wall Street": {
-          "marker": "4",
+        "Manning National Zoo": {
+          "marker": "44",
+          "status": "candidate",
+          "loot": "Aegis",
+          "itemId": "aegis",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/aegis.png",
+          "score": 0.9136,
+          "margin": 0.3101
+        },
+        "Potomac Event Center": {
+          "marker": "20",
           "status": "candidate",
           "loot": "Edelweiss GpZ",
           "itemId": "edelweissgpz",
           "group": "brandsets",
           "asset": "/assets/division2/brandsets/edelweissgpz.png",
-          "score": 0.9196
+          "score": 0.8543,
+          "margin": 0.3444
+        },
+        "Roosevelt Island": {
+          "marker": "21",
+          "status": "candidate",
+          "loot": "Hard Wired",
+          "itemId": "hardwired",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/hardwired.png",
+          "score": 0.9761,
+          "margin": 0.3719
+        },
+        "Southwest": {
+          "marker": "14",
+          "status": "candidate",
+          "loot": "Electrique",
+          "itemId": "electrique",
+          "group": "brandsets",
+          "asset": "/assets/division2/brandsets/electrique.png",
+          "score": 0.8172,
+          "margin": 0.3517
+        },
+        "Space Administration HQ": {
+          "marker": "40",
+          "status": "candidate",
+          "loot": "Masks",
+          "itemId": "mask",
+          "group": "gear",
+          "asset": "/assets/division2/gear/mask.png",
+          "score": 0.9338,
+          "margin": 0.2904
+        },
+        "Tens Nightclub: Zodiac": {
+          "marker": "25",
+          "status": "candidate",
+          "loot": "Holsters",
+          "itemId": "holster",
+          "group": "gear",
+          "asset": "/assets/division2/gear/holster.png",
+          "score": 0.843,
+          "margin": 0.2093
+        },
+        "The Pentagon": {
+          "marker": "50",
+          "status": "unknown",
+          "loot": "",
+          "score": 0.8359,
+          "margin": 0.0575,
+          "warnings": [
+            "Weak signal",
+            "Top scores are too close"
+          ],
+          "suggestion": {
+            "item_id": "ar",
+            "name": "Assault Rifles",
+            "group": "weapons",
+            "asset": "/assets/division2/weapons/ar.png",
+            "score": 0.8359
+          }
+        },
+        "The Pentagon: The Director": {
+          "marker": "51",
+          "status": "candidate",
+          "loot": "Breaking Point",
+          "itemId": "breakingpoint",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/breakingpoint.png",
+          "score": 0.9642,
+          "margin": 0.322
+        },
+        "Tidal Basin": {
+          "marker": "31",
+          "status": "candidate",
+          "loot": "Tip of the Spear",
+          "itemId": "tipofthespear",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/tipofthespear.png",
+          "score": 0.9047,
+          "margin": 0.1522
+        },
+        "United Ironworks: General Anderson": {
+          "marker": "47",
+          "status": "candidate",
+          "loot": "Tipping Scales",
+          "itemId": "tippingscales",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/tippingscales.png",
+          "score": 0.9364,
+          "margin": 0.3309
+        },
+        "ViewPoint Museum": {
+          "marker": "33",
+          "status": "candidate",
+          "loot": "Uzina Getica",
+          "itemId": "uzinagetica",
+          "group": "brandsets",
+          "asset": "/assets/division2/brandsets/uzinagetica.png",
+          "score": 0.9605,
+          "margin": 0.2711
+        },
+        "Washington National Airport: Bobby Guzmán": {
+          "marker": "48",
+          "status": "candidate",
+          "loot": "5.11 Tactical",
+          "itemId": "511tactical",
+          "group": "brandsets",
+          "asset": "/assets/division2/brandsets/511tactical.png",
+          "score": 0.9281,
+          "margin": 0.4047
+        },
+        "West End": {
+          "marker": "2",
+          "status": "candidate",
+          "loot": "Hotshot",
+          "itemId": "hotshot",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/hotshot.png",
+          "score": 0.8137,
+          "margin": 0.0839
+        },
+        "West Potomac Park": {
+          "marker": "11",
+          "status": "candidate",
+          "loot": "Eclipse Protocol",
+          "itemId": "eclipseprotocol",
+          "group": "gearsets",
+          "asset": "/assets/division2/gearsets/eclipseprotocol.png",
+          "score": 0.7983,
+          "margin": 0.2931
+        },
+        "White House": {
+          "marker": "6",
+          "status": "candidate",
+          "loot": "Belstone Armory",
+          "itemId": "belstonearmory",
+          "group": "brandsets",
+          "asset": "/assets/division2/brandsets/belstonearmory.png",
+          "score": 0.8232,
+          "margin": 0.2363
         }
       }
     }
