@@ -1,4 +1,4 @@
-# div2-targeted-loot
+# Division2 - Targeted Loot Extractor
 
 Scan _Tom Clancy's The Division 2_ full-map screenshots and get the **Targeted
 Loot** available at every location — automatically recognising which map the
@@ -691,6 +691,9 @@ in-game name:
 - [Daily loot storage format](#daily-loot-storage-format)
 - [Maps & locations](#maps--locations)
 - [The scan engine](#the-scan-engine)
+- [Localisation: hybrid vs. classic SIFT](#localisation-hybrid-vs-classic-sift)
+- [Adding loot items & icons](#adding-loot-items--icons)
+- [Tuning recognition thresholds (rules.json)](#tuning-recognition-thresholds-rulesjson)
 - [Project layout](#project-layout)
 - [Make targets](#make-targets)
 - [Tech stack](#tech-stack)
@@ -702,10 +705,14 @@ in-game name:
 1. You upload a full-map screenshot (any of the four maps, at the normal map
    zoom, with **Target Loot** enabled).
 2. The **Go API** forwards the image to the **Python sidecar**.
-3. The sidecar's **scan engine** recognises the map geometrically (SIFT feature
-   matching against reference landmarks), warps it into a canonical frame, and
-   reads the loot icon at every mission and district by template-matching
-   against the full Division 2 icon library.
+3. The sidecar's **scan engine** recognises the map and warps it into a
+   canonical frame — by default with a **learned localiser** (a YOLO marker
+   detector + point-set registration), falling back to **classic SIFT** feature
+   matching when the model is disabled. It then reads the loot icon at every
+   mission and district by template-matching against the full Division 2 icon
+   library. Either way, **loot identity is never learned** — it is a template
+   match, so new loot is just a file-drop (see
+   [Adding loot items & icons](#adding-loot-items--icons)).
 4. Each location gets a verdict — `candidate` (confident), `review` (usable but
    flagged), `ambiguous` (near-identical icons), or `unknown` (too weak) — plus
    the loot name and its **icon asset URL**.
@@ -718,14 +725,14 @@ every area.
 ## Architecture
 
 ```
-          ┌───────────────┐      ┌────────────────────┐      ┌──────────────────────┐
-Browser ─▶│  Go API :8080 │ ───▶ │ Python sidecar :8820│ ───▶ │ ScanEngine           │
-          │               │ HTTP │  FastAPI / uvicorn  │      │ OpenCV · numpy · PIL │
-          │ • auth        │      │  POST /scan/{city}  │      │ • SIFT alignment     │
-          │ • /api/scan   │◀──── │  GET  /health       │◀──── │ • masked NCC match   │
-          │ • /api/loot   │ JSON │  (503 until loaded) │      │ • per-map profiles   │
-          │ • daily store │      └────────────────────┘      └──────────────────────┘
-          │ • /assets/... │
+          ┌───────────────┐      ┌────────────────────┐      ┌──────────────────────────┐
+Browser ─▶│  Go API :8080 │ ───▶ │ Python sidecar :8820│ ───▶ │ ScanEngine               │
+          │               │ HTTP │  FastAPI / uvicorn  │      │ OpenCV · numpy · PIL     │
+          │ • auth        │      │  POST /scan/{city}  │      │ • localise: hybrid│SIFT   │
+          │ • /api/scan   │◀──── │  GET  /health       │◀──── │ • masked NCC match       │
+          │ • /api/loot   │ JSON │  (503 until loaded) │      │ • per-map profiles       │
+          │ • daily store │      └────────────────────┘      │ • onnxruntime (hybrid)   │
+          │ • /assets/... │                                  └──────────────────────────┘
           │ • embedded UI │
           └───────────────┘
 ```
@@ -775,8 +782,9 @@ make run                  # http://localhost:8080
 
 Python dependencies (for the sidecar) are in `sidecar/requirements.txt`:
 `numpy`, `pillow`, `opencv-python-headless`, `resvg-py`, `fastapi`,
-`uvicorn[standard]`. The Makefile's `PY` variable points at the interpreter to
-use; override it for your environment:
+`uvicorn[standard]`, and `onnxruntime` (only needed for the learned localiser;
+without it the engine falls back to SIFT). The Makefile's `PY` variable points
+at the interpreter to use; override it for your environment:
 
 ```bash
 make sidecar-run PY=python
@@ -807,6 +815,7 @@ back to the defaults below, so the server always starts.
 | `DIV2_SECRET_KEY` | _(unset)_        | If set, `DIV2_PASSWORD` is read as an `ENC(...)` value and decrypted with this key |
 | `DIV2_DATA_DIR`   | `data`           | Where `daily_loot_*.json` files are written                                        |
 | `DIV2_ASSETS_DIR` | `sidecar/assets` | Root for `/assets/` icon serving                                                   |
+| `HYBRID_MODEL`    | _(auto)_         | Sidecar-only. Path to the ONNX localiser. Unset → the shipped model is used if present (hybrid on). Set **empty** to force classic SIFT. See [below](#localisation-hybrid-vs-classic-sift). |
 
 The scan sidecar's address is **stack-internal** and not a user-facing setting:
 it defaults to the compose service name `sidecar:8820`. Override it only for
@@ -975,25 +984,23 @@ The engine (`sidecar/engine/`) is self-contained — reference data and the icon
 library ship with it. A scan is:
 
 1. **Decode & validate** — single-frame 16:9, ≥1280×720, ≤24 MiB.
-2. **Align** — SIFT features matched to the map's reference landmarks, fit to a
-   north-up similarity transform, warped into a 2048×1152 canonical view. D.C.
-   is strict and single-scale; the city maps retry across zoom levels and mask
-   green loot icons out of the geometry. New York, Brooklyn and Central Park
-   use locally normalized contrast and landmarks from three lighting conditions.
-   The original RGB view is used for loot scoring.
-3. **Detect** (for `auto`) — all four maps' alignments are tried in parallel and
-   a **unique** match is required, so off-zoom or cropped shots are rejected
-   rather than guessed.
-4. **Score** — each location's patch is template-matched (masked normalized
+2. **Localise** — recognise the map and warp it into a 2048×1152 canonical view.
+   Two interchangeable paths produce the same canonical view (see
+   [Localisation: hybrid vs. classic SIFT](#localisation-hybrid-vs-classic-sift)):
+   the **learned localiser** (default) or **classic SIFT** landmark matching.
+   The original RGB view is used for loot scoring either way.
+3. **Score** — each location's patch is template-matched (masked normalized
    cross-correlation) against the icon bank, scaled by local contrast, ranked,
    and turned into a verdict. A clear mission padlock is masked. A doubtful
    lock or one covering over 25% of the matched icon requires review.
 
 The calibration and recognition rules were contributed by laurojillian
 from ProtoTrack. A brand set normally needs 74% similarity and an 8-point
-lead. A clear 18-point lead allows a 62% match. Weapons at 92% or higher
-need a 3-point lead. Faded D.C. area weapons can qualify with 72% and a
-10-point lead. These exceptions never override warnings.
+lead (a gear set 76%); a clear 12-point lead lets either qualify at 62%.
+Weapons at 92% or higher need a 3-point lead. Faded D.C. area weapons can
+qualify with 72% and a 10-point lead. These exceptions never override warnings.
+The exact numbers live in `rules.json` — see
+[Tuning recognition thresholds](#tuning-recognition-thresholds-rulesjson).
 
 Run `python -m unittest discover -s tests` from `sidecar/` after installing
 the Python dependencies. The tests use packaged data and synthetic icons.
@@ -1004,6 +1011,119 @@ the Python dependencies. The tests use packaged data and synthetic icons.
 
 Reference descriptors (`*.npz`) are produced by an offline calibration process
 documented in `sidecar/engine/calibration/README.md`.
+
+## Localisation: hybrid vs. classic SIFT
+
+"Localisation" is step 2 of a scan — recognising the map and warping it into the
+canonical 2048×1152 view the scorer expects. There are two interchangeable
+implementations; both feed the **same** scorer and return the **same** result
+shape, so switching between them changes robustness, not the output format.
+
+| | **Hybrid** (learned, default) | **Classic SIFT** |
+| --- | --- | --- |
+| How | YOLO marker detector → point-set registration fits the map layout → warp | SIFT features matched to reference landmarks → similarity transform → warp |
+| Strength | Robust to dim / off-resolution / zoom; recognises shots SIFT rejects | No extra dependency; fully deterministic |
+| Cost | `onnxruntime` (CPU) + an ~11 MB ONNX model | none beyond OpenCV |
+| Loot identity | identical (template match — **not** learned) | identical |
+
+**Switching approach.** The engine keys off the `HYBRID_MODEL` environment
+variable:
+
+- **Unset** → the shipped model at `sidecar/models/best.onnx` is used **if it
+  exists** (hybrid is on by default — it recognises dim/off-resolution shots the
+  SIFT path fails outright).
+- **A path** → use that ONNX model instead.
+- **Empty** (`HYBRID_MODEL=`) → force classic SIFT.
+
+It always fails safe: a missing model or missing `onnxruntime` is logged and the
+engine silently falls back to SIFT. In Docker the knob lives in `.env`
+(`docker-compose.yml` passes `${HYBRID_MODEL-/app/models/best.onnx}` to the
+sidecar, so an **empty** `.env` value disables it and an absent key defaults it
+on). Locally, just export it:
+
+```bash
+HYBRID_MODEL=  make sidecar-run          # classic SIFT
+make sidecar-run                         # hybrid (shipped model auto-detected)
+```
+
+The detector is trained offline; the model ships committed at
+`sidecar/models/best.onnx`. The training/research code and the full pipeline
+(build dataset → train on a GPU → export ONNX) live in **`sidecar/ai_engine/`**
+— see [`sidecar/ai_engine/README.md`](sidecar/ai_engine/README.md). The
+production localiser itself is `sidecar/engine/localize.py` (the `ai_engine`
+scripts re-export it, so there is one source of truth).
+
+## Adding loot items & icons
+
+Loot identity is a **template match against the icon library**, so adding a new
+item needs **no retraining of anything** — drop in an icon and register it.
+
+1. **Add the icon file** under the right group directory:
+   `sidecar/assets/division2/<group>/<id>.<ext>` where `<group>` is one of
+   `brandsets`, `gearsets`, `gear`, `weapons`. Formats: `.png`, `.webp`, `.svg`.
+   The filename stem is slugged (lowercased, non-alphanumerics stripped) into the
+   item id — e.g. `Golan Gear Ltd.png` → `golangearltd`.
+2. **Register it in the catalog** `sidecar/assets/division2/division2-assets.json`,
+   under the matching group array:
+   ```json
+   { "id": "newbrand", "name": "New Brand", "icon": "/assets/division2/brandsets/newbrand.png" }
+   ```
+   The loader matches a file to an entry by its slugged stem, then by an alias,
+   then by the `icon` path — so keep the filename, `id`, and `icon` consistent.
+3. **(Optional) Pretty display name** — add `"newbrand": "New Brand"` to
+   `sidecar/engine/data/labels.json` (keyed by id). Add a filename→id mapping to
+   `aliases.json` if the on-disk name can't be slugged to the id.
+4. **Restart the sidecar.** It rebuilds the template bank automatically; the
+   per-icon work is content-addressed and cached in `sidecar/engine/data/.cache`,
+   so only new/changed icons are recomputed.
+
+Icon requirements (enforced at load, bad icons are reported not fatal): must have
+contrast and either a real alpha silhouette or a luma one, be roughly square,
+and ≤4096 px. Files whose stem ends `_4pc` / `_chest` / `_backpack` are skipped
+on purpose (variant art). Near-identical icons are detected and listed in the
+catalog's `similar` set — those can legitimately resolve as `ambiguous`.
+
+There is nothing to do on the Go side: results reference the icon by its
+`/assets/division2/...` URL, which the API serves directly. (Scanner *locations*
+are a fixed per-map layout in `sidecar/engine/data/*.json`; adding or moving
+locations is a calibration task, separate from adding loot.)
+
+## Tuning recognition thresholds (rules.json)
+
+How a raw match score becomes a verdict lives in
+`sidecar/engine/data/rules.json` (shipped in the image; a restart/rebuild picks
+up edits). It is keyed by loot **group**:
+
+```json
+{
+  "brandsets": {"score": 0.74, "margin": 0.08, "clear": {"score": 0.62, "margin": 0.12}},
+  "gearsets":  {"score": 0.76, "margin": 0.08, "clear": {"score": 0.62, "margin": 0.12}},
+  "gear":      {"score": 0.80, "margin": 0.09},
+  "weapons":   {"score": 0.86, "margin": 0.07, "strong_score": 0.92, "strong_margin": 0.03,
+                "faded": {"score": 0.72, "margin": 0.10}}
+}
+```
+
+- **`score`** — minimum similarity for a confident `candidate`.
+- **`margin`** — minimum lead over the runner-up; below it the pick is flagged
+  *"top scores are too close"*.
+- **`clear`** — a *clear-leader* fallback: trust a lower `score` (e.g. 0.62) when
+  the `margin` is decisive (e.g. 0.12). This is how a correct-but-faint read with
+  a commanding lead still resolves.
+- **`strong_score` / `strong_margin`** (weapons) — a very high score needs only a
+  tiny lead.
+- **`faded`** (weapons) — the faint D.C. area-weapon exception.
+
+Verdicts are `candidate` (confident) · `review` (usable, flagged) · `ambiguous`
+(near-identical alternatives) · `unknown` (too weak).
+
+> ⚠️ These thresholds are **empirically calibrated** — validate any change
+> against the sample screenshots before trusting it (see `AGENTS.md`). A useful
+> property: easing a `clear` fallback can only *add* candidates, never break an
+> existing one, whereas lowering `score`/`margin` can surface wrong confident
+> answers. When tuning, measure exactly which locations a change flips (and check
+> for regressions) rather than eyeballing one shot. The boundary cases are pinned
+> in `sidecar/tests/test_engine.py` (`RulesTest`).
 
 ## Project layout
 
@@ -1020,9 +1140,12 @@ sidecar/
   server.py            FastAPI/uvicorn app
   engine/              the scan engine (images, catalog, profiles,
                        alignment, kernels, scoring, engine)
-    data/              reference data (landmarks, layouts, thresholds)
+    localize.py        learned localiser (detector + registration)
+    data/              reference data (landmarks, layouts, thresholds, rules.json)
     calibration/       offline authoring helpers (not used at runtime)
-  assets/division2/    vendored loot icon library
+  models/              shipped ONNX localiser (best.onnx)
+  ai_engine/           localiser training/research (dataset, train, export)
+  assets/division2/    vendored loot icon library (+ division2-assets.json)
 Dockerfile.api         static Go build
 Dockerfile.python      uvicorn sidecar
 docker-compose.yml
@@ -1048,6 +1171,7 @@ Run `make help` for the full list. Highlights:
   JSON storage, static asset serving. Config via
   [`envparser/v3`](https://pkg.go.dev/github.com/alexanderthegreat96/envparser/v3).
 - **Python 3.12** — FastAPI + uvicorn sidecar; OpenCV, numpy, Pillow, resvg-py
-  for the computer-vision engine (SIFT alignment + masked NCC template matching).
+  for the computer-vision engine (masked NCC template matching). Localisation is
+  either the learned path (`onnxruntime` CPU + a YOLO ONNX model) or classic SIFT.
 - **Docker Compose** — two services on an internal network, healthchecks,
   persistent loot volume.
