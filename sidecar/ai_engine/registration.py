@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sidecar"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # sidecar/
 from engine.localize import (  # noqa: E402,F401
     MATCH_RADIUS,
     MAX_ITERS,

@@ -5,7 +5,7 @@ This is the ONLY learned component of the hybrid: it finds loot *markers*
 never requires retraining.
 
 How to run (Colab/Kaggle, GPU runtime):
-    1. Upload dataset.zip (built locally by ml/build_dataset.py) and unzip it
+    1. Upload dataset.zip (built locally by sidecar/ai_engine/build_dataset.py) and unzip it
        so you have ./dataset/data.yaml
     2. pip install ultralytics
     3. python train_detector.py          (or paste the body into a cell)

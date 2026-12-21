@@ -4,4 +4,6 @@
 *.exe
 /server
 sidecar/engine/data/.cache
+# Training/research code + data: the serving image only needs engine + models.
+sidecar/ai_engine
 **/__pycache__

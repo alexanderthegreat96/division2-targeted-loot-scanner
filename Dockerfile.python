@@ -21,11 +21,9 @@ COPY sidecar/server.py ./
 COPY sidecar/engine ./engine
 COPY sidecar/assets ./assets
 
-# Learned localiser: ship the ONNX detector and enable it. Unset HYBRID_MODEL
-# (or remove this) to fall back to SIFT alignment. The model is not tracked in
-# git, so it must be present on disk at build time (see README / ml/).
+# Learned localiser: ship the ONNX detector. The engine enables the hybrid by
+# default when this model is present (set HYBRID_MODEL empty to force SIFT).
 COPY sidecar/models ./models
-ENV HYBRID_MODEL=/app/models/best.onnx
 
 EXPOSE 8820
 

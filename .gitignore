@@ -9,8 +9,9 @@ __pycache__/
 *.pyc
 sidecar/engine/data/.cache/
 .claude/
-ml/dataset/
-ml/runs/
-ml/results/
-sidecar/models/*.onnx
+# Training data + run artifacts are regenerable; the model weights are not, so
+# sidecar/models/ and sidecar/ai_engine/results/ are committed.
+sidecar/ai_engine/dataset/
+sidecar/ai_engine/runs/
+sidecar/ai_engine/results/last.pt
 *.zip

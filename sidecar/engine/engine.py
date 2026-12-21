@@ -10,6 +10,7 @@ import logging
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from PIL import Image
 
@@ -36,12 +37,22 @@ class ScanEngine:
         )
         self.localizer = self._load_localizer()
 
+    # Shipped detector, used when HYBRID_MODEL is unset.
+    DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "models" / "best.onnx"
+
     def _load_localizer(self):
-        """Load the learned localiser if ``HYBRID_MODEL`` points at an ONNX
-        detector, else return None (SIFT alignment, unchanged). A load failure
+        """Load the learned localiser (the hybrid detect+register path).
+
+        Enabled by default: with ``HYBRID_MODEL`` unset we use the shipped model
+        if it is present, because the hybrid recognises dim / off-resolution
+        screenshots the SIFT aligner fails outright. ``HYBRID_MODEL`` overrides
+        the path; setting it empty forces classic SIFT alignment. A load failure
         is logged and degrades to SIFT rather than taking the service down."""
         model = os.getenv("HYBRID_MODEL")
-        if not model:
+        if model is None:  # unset -> default-on when the shipped model exists
+            model = str(self.DEFAULT_MODEL) if self.DEFAULT_MODEL.exists() else ""
+        if not model:  # explicitly emptied, or no model on disk
+            log.info("hybrid localiser off; using SIFT alignment")
             return None
         try:
             from .localize import HybridLocalizer

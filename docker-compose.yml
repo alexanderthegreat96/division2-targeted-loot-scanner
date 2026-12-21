@@ -56,9 +56,11 @@ services:
     environment:
       - LOG_LEVEL=INFO
       # Learned localiser (detect + register -> canonical view, then the usual
-      # scorer). Baked into the image by Dockerfile.python; set empty to force
-      # SIFT alignment instead.
-      - HYBRID_MODEL=/app/models/best.onnx
+      # scorer). On by default; the model ships in the image. Override or
+      # disable it from .env: set HYBRID_MODEL= (empty) to force SIFT. The
+      # single-dash default applies only when the key is absent from .env, so an
+      # empty value passes through and disables the hybrid.
+      - HYBRID_MODEL=${HYBRID_MODEL-/app/models/best.onnx}
     # Internal only: the api is the only caller and the endpoint is unauthenticated.
     expose:
       - "8820"

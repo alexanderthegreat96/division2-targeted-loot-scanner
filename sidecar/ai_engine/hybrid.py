@@ -21,9 +21,9 @@ import cv2 as cv
 import numpy as np
 from PIL import Image
 
-REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO / "ml"))
-sys.path.insert(0, str(REPO / "sidecar"))
+HERE = Path(__file__).resolve()
+sys.path.insert(0, str(HERE.parent))        # sidecar/ai_engine (detect, registration)
+sys.path.insert(0, str(HERE.parents[1]))    # sidecar/ (engine)
 from detect import Detector  # noqa: E402
 from registration import register  # noqa: E402
 from engine.kernels import plain_corr  # noqa: E402
@@ -126,7 +126,7 @@ if __name__ == "__main__":
 
     ANCHOR = Path(r"C:\Users\alexander\Downloads\Tom_Clancys_The_Division_22026-12-19-14-1-40.jpg")
     eng = ScanEngine()
-    det = Detector(REPO / "ml" / "results" / "best.onnx")
+    det = Detector(HERE.parents[1] / "models" / "best.onnx")
 
     cv = eng.scan("dc", ANCHOR.read_bytes())
     cv_by_name = {v.get("location"): v["top"][0]["item_id"] for v in cv["results"].values()}

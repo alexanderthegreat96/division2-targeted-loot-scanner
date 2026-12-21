@@ -77,11 +77,10 @@ class EngineTest(unittest.TestCase):
         for city in ("ny", "bk", "cp"):
             self.assertIsNone(self.engine.aligners[city]._fallback)
 
-    def test_localizer_flag_off_by_default(self):
-        # The learned localiser is opt-in; without HYBRID_MODEL the engine runs
-        # on SIFT alignment exactly as before.
-        with patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("HYBRID_MODEL", None)
+    def test_localizer_off_when_emptied(self):
+        # HYBRID_MODEL="" is the explicit opt-out: force classic SIFT alignment
+        # even when the shipped model is present.
+        with patch.dict(os.environ, {"HYBRID_MODEL": ""}):
             eng = ScanEngine()
             eng._pool.shutdown()
             self.assertIsNone(eng.localizer)

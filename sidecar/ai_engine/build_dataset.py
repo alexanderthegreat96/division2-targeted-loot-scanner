@@ -11,7 +11,7 @@ ORIGINAL screenshot, so the detector learns to find markers at any resolution.
 
 Classes: 0 = mission (activity), 1 = district (area_loot).
 
-Usage:  python ml/build_dataset.py   (writes ml/dataset/)
+Usage:  python sidecar/ai_engine/build_dataset.py   (writes sidecar/ai_engine/dataset/)
 """
 
 import shutil
@@ -21,13 +21,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO / "sidecar"))
+HERE = Path(__file__).resolve()
+SIDECAR = HERE.parents[1]        # sidecar/
+REPO = HERE.parents[2]           # repo root
+sys.path.insert(0, str(SIDECAR))
 from engine import ScanEngine  # noqa: E402
 from engine.profiles import AREA_LOOT  # noqa: E402
 
 SHOTS = REPO / "sample_screenshots"
-OUT = REPO / "ml" / "dataset"
+OUT = HERE.parent / "dataset"
 FOLDER_CITY = {"dc": "dc", "new_york": "ny", "brooklyn": "bk", "central_park": "cp"}
 EXT = (".jpg", ".jpeg", ".png", ".webp")
 VIEW_W, VIEW_H = 2048, 1152
