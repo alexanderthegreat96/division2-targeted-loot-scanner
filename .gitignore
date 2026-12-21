@@ -9,3 +9,6 @@ __pycache__/
 *.pyc
 sidecar/engine/data/.cache/
 .claude/
+ml/dataset/
+ml/runs/
+*.zip
