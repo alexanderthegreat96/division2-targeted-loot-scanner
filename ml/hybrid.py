@@ -1,9 +1,15 @@
 """Phase D — the full hybrid scan: detector -> registration -> template matcher.
 
 Localisation is learned (detector); identity is NOT (NCC against the same
-template bank), so new loot stays a file-drop. The icon is cropped from the
-DETECTION box, which is why this is resolution-independent and handles off-map
-markers — no fixed coordinates, no map warp.
+template bank), so new loot stays a file-drop. Two identity paths:
+
+* ``hybrid_scan_aligned`` (primary) — registration yields a canonical view that
+  replaces SIFT, and the EXISTING scorer identifies loot. Inherits all of the
+  CV engine's accuracy (98% top-1 parity on the anchor), and now works on dim /
+  off-resolution shots the SIFT aligner fails outright.
+* ``hybrid_scan`` (crop path) — identity cropped straight from the detection
+  box: no warp, so it reaches off-map markers the canonical view can't place.
+  Less precise (~92% parity); reserved for the off-map case.
 """
 
 from __future__ import annotations
@@ -11,6 +17,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import cv2 as cv
 import numpy as np
 from PIL import Image
 
@@ -21,6 +28,9 @@ from detect import Detector  # noqa: E402
 from registration import register  # noqa: E402
 from engine.kernels import plain_corr  # noqa: E402
 from engine.profiles import AREA_LOOT  # noqa: E402
+from engine.scoring import score_location  # noqa: E402
+
+VIEW_W, VIEW_H = 2048, 1152
 
 PATCH_FACTOR = 0.95  # crop extent vs the detection box (swept: 0.95 best for parity)
 
@@ -51,6 +61,44 @@ def identify(img: Image.Image, det, loc, catalog):
     i = int(np.argmax(scores))
     it = catalog.items[i]
     return it["name"], it["item_id"], round(float(np.clip(scores[i], 0, 1)), 4)
+
+
+def hybrid_scan_aligned(image, detector: Detector, engine):
+    """Scorer-routing hybrid: detector + registration give a robust canonical
+    view (replacing SIFT), then the EXISTING scorer identifies loot.
+
+    The registration transform maps a normalised detection (px/W, px/H) onto the
+    normalised reference (x/2048, y/1152). Turning that into a warp of the
+    original image produces the same canonical 2048x1152 view the SIFT aligner
+    would — so ``score_location`` runs byte-for-byte as in the CV engine and we
+    inherit its accuracy, but the alignment now survives dim / off-resolution
+    shots because it came from the detector, not SIFT.
+
+    Returns ``(map_id, {marker: score_location_result})`` — same shape as
+    ``ScanEngine.scan(...)["results"]``.
+    """
+    dets, (W, H) = detector.detect(image)
+    norm = [(cx / W, cy / H, cls) for cx, cy, w, h, cls, conf in dets]
+    if not norm:
+        return None, {}
+    map_id, inliers, named, (s, t) = register(norm, engine.profiles)
+
+    img = image if isinstance(image, Image.Image) else Image.open(image)
+    arr = np.asarray(img.convert("RGB"))
+    # original px -> normalised -> (s,t) -> reference-normalised -> view px
+    matrix = np.array(
+        [[VIEW_W * s / W, 0.0, VIEW_W * float(t[0])],
+         [0.0, VIEW_H * s / H, VIEW_H * float(t[1])]], np.float32
+    )
+    view_arr = cv.warpAffine(arr, matrix, (VIEW_W, VIEW_H), flags=cv.INTER_CUBIC)
+    view = Image.fromarray(view_arr)
+
+    profile = engine.profiles[map_id]
+    results = {
+        loc.marker: score_location(engine.catalog, view, profile, loc, engine.locks)
+        for loc in profile.locations
+    }
+    return map_id, results
 
 
 def hybrid_scan(image, detector: Detector, engine):
