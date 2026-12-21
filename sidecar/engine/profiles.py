@@ -189,6 +189,9 @@ def load_dc() -> MapProfile:
     obstacles += [(e["x"], e["y"], e["location"]) for e in excluded]
     alignment = AlignmentConfig(
         ref_npz=DATA / "landmarks.npz",
+        # Keep D.C.'s original plain landmarks as the primary path; fall back to
+        # a local_contrast pass only when a (very dim) shot won't otherwise align.
+        light_fallback=True,
         failure_message=(
             "Could not align the D.C. map. Check the zoom level and make sure "
             "the whole map is visible."

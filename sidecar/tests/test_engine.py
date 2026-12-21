@@ -69,6 +69,12 @@ class EngineTest(unittest.TestCase):
             self.assertEqual(aligner.desc.shape, (len(aligner.points), 128))
             self.assertEqual(aligner.config.normalize_light, name != "dc")
         self.assertLess(self.engine.aligners["cp"].min_span[0], 450)
+        # D.C. keeps plain landmarks as its primary path but gains a
+        # local_contrast rescue aligner for very dim shots; cities do not.
+        self.assertTrue(self.engine.aligners["dc"].config.light_fallback)
+        self.assertTrue(self.engine.aligners["dc"]._fallback.config.normalize_light)
+        for city in ("ny", "bk", "cp"):
+            self.assertIsNone(self.engine.aligners[city]._fallback)
 
     def test_lighting_affects_geometry_only(self):
         view = Image.new("RGB", SIZE, (80, 120, 110))

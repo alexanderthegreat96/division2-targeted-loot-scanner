@@ -6,7 +6,7 @@ the locally normalized greyscale image. D.C. keeps its original calibration.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import cv2 as cv
@@ -76,6 +76,9 @@ class AlignmentConfig:
     scales: tuple[float, ...] = (1.0,)  # zoom levels to retry
     use_color_mask: bool = False
     normalize_light: bool = False
+    # When the plain pass fails, retry the query with local_contrast. Lets very
+    # dim ("dark mode") D.C. shots align without disturbing the normal path.
+    light_fallback: bool = False
     failure_message: str = "Map not recognized. Use a full screenshot at the reference zoom."
 
 
@@ -89,6 +92,13 @@ class Aligner:
         if config.normalize_light:
             # Compact city maps cannot always cover the D.C. span.
             self.min_span = np.minimum(config.min_span, 0.6 * np.ptp(self.points, axis=0))
+        # A contrast-normalizing rescue aligner over the same reference, used
+        # only when the plain pass can't align (very dim shots).
+        self._fallback = None
+        if config.light_fallback and not config.normalize_light:
+            self._fallback = Aligner(
+                replace(config, normalize_light=True, light_fallback=False)
+            )
 
     def align(self, image: Image.Image, prepared=None):
         """Align ``image``, retrying at each configured zoom. Returns (view, geo)."""
@@ -97,6 +107,11 @@ class Aligner:
             try:
                 query = self.prepare(image, scale) if prepared is None else prepared[scale].result()
                 return self._match(*query)
+            except ValueError as exc:
+                last_err = exc
+        if self._fallback is not None:
+            try:
+                return self._fallback.align(image)
             except ValueError as exc:
                 last_err = exc
         raise last_err
