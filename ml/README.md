@@ -21,7 +21,7 @@ detector**, while keeping the existing template matcher for loot identity (so
 |-------|------|--------|
 | A | Auto-label a YOLO dataset from the current engine (`build_dataset.py`) | ✅ done |
 | B | Train the detector on a cloud GPU (`train_detector.py`) | ⏳ ready to run |
-| C | Point-set registration (detected markers → map layout) | ◻ todo |
+| C | Point-set registration (`registration.py`) | ✅ done (ICP; validated on synthetic detections) |
 | D | Integrate behind a flag; benchmark vs the CV engine | ◻ todo |
 
 ## Phase A — build the dataset (local, no GPU)
