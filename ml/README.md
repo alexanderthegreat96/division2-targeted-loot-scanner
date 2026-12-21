@@ -20,9 +20,28 @@ detector**, while keeping the existing template matcher for loot identity (so
 | Phase | What | Status |
 |-------|------|--------|
 | A | Auto-label a YOLO dataset from the current engine (`build_dataset.py`) | ✅ done |
-| B | Train the detector on a cloud GPU (`train_detector.py`) | ⏳ ready to run |
+| B | Train the detector on a cloud GPU (`train_detector.py`) | ✅ done (mAP50 0.996 / mAP50-95 0.835) |
 | C | Point-set registration (`registration.py`) | ✅ done (ICP; validated on synthetic detections) |
-| D | Integrate behind a flag; benchmark vs the CV engine | ◻ todo |
+| D | Integrate behind a flag; benchmark vs the CV engine | ✅ wired (`engine.localize`, 98% on-map parity); benchmark + off-map pending |
+
+## Phase D — the localiser, behind a flag
+
+The detector + registration now live in the sidecar as `engine.localize`
+(single source of truth; the `detect.py` / `registration.py` here re-export it).
+Registration produces the canonical 2048×1152 view that SIFT used to, so the
+**existing scorer is unchanged** — identity stays a non-learned template match.
+
+Enable it by pointing `HYBRID_MODEL` at the ONNX detector:
+
+```bash
+HYBRID_MODEL=ml/results/best.onnx python sidecar/server.py
+```
+
+Unset, the engine runs on SIFT exactly as before. On the 40/40 D.C. anchor the
+localiser hits **39/40 top-1 parity** with the CV engine (the one miss is a
+0.005 near-tie), and it recognises dim / off-resolution shots SIFT fails
+outright. Still open: off-map markers at 1080p (the crop path in `ml/hybrid.py`)
+and a full benchmark sweep vs CV.
 
 ## Phase A — build the dataset (local, no GPU)
 

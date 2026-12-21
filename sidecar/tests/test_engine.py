@@ -1,5 +1,6 @@
 """From sidecar, run python -m unittest discover -s tests."""
 
+import os
 import unittest
 from unittest.mock import patch
 
@@ -75,6 +76,23 @@ class EngineTest(unittest.TestCase):
         self.assertTrue(self.engine.aligners["dc"]._fallback.config.normalize_light)
         for city in ("ny", "bk", "cp"):
             self.assertIsNone(self.engine.aligners[city]._fallback)
+
+    def test_localizer_flag_off_by_default(self):
+        # The learned localiser is opt-in; without HYBRID_MODEL the engine runs
+        # on SIFT alignment exactly as before.
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("HYBRID_MODEL", None)
+            eng = ScanEngine()
+            eng._pool.shutdown()
+            self.assertIsNone(eng.localizer)
+
+    def test_localizer_bad_model_degrades_to_sift(self):
+        # A missing/unloadable model must degrade to SIFT, never take the
+        # service down.
+        with patch.dict(os.environ, {"HYBRID_MODEL": "does-not-exist.onnx"}):
+            eng = ScanEngine()
+            eng._pool.shutdown()
+            self.assertIsNone(eng.localizer)
 
     def test_lighting_affects_geometry_only(self):
         view = Image.new("RGB", SIZE, (80, 120, 110))

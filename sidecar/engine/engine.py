@@ -6,6 +6,8 @@ the same loop over its :class:`~engine.profiles.MapProfile`.
 """
 
 import hashlib
+import logging
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -17,6 +19,8 @@ from .images import decode
 from .lock import LockFinder
 from .profiles import MapProfile, load_all
 from .scoring import score_location
+
+log = logging.getLogger("div2-sidecar")
 
 
 class ScanEngine:
@@ -30,6 +34,24 @@ class ScanEngine:
         self._pool = ThreadPoolExecutor(
             max_workers=max_detect_workers, thread_name_prefix="align"
         )
+        self.localizer = self._load_localizer()
+
+    def _load_localizer(self):
+        """Load the learned localiser if ``HYBRID_MODEL`` points at an ONNX
+        detector, else return None (SIFT alignment, unchanged). A load failure
+        is logged and degrades to SIFT rather than taking the service down."""
+        model = os.getenv("HYBRID_MODEL")
+        if not model:
+            return None
+        try:
+            from .localize import HybridLocalizer
+
+            loc = HybridLocalizer(model, self.profiles)
+            log.info("hybrid localiser enabled: %s", model)
+            return loc
+        except Exception as exc:  # noqa: BLE001 - fall back to SIFT
+            log.error("hybrid localiser disabled (%s: %s)", type(exc).__name__, exc)
+            return None
 
     def detect(self, image: Image.Image):
         """Find the one map that aligns. Raise if none or several match.
@@ -76,7 +98,14 @@ class ScanEngine:
         start = time.perf_counter()
         image = decode(data)
 
-        if city == "auto":
+        if self.localizer is not None:
+            if city == "auto":
+                city, view, geo = self.localizer.localize(image)
+            elif city in self.profiles:
+                city, view, geo = self.localizer.localize(image, force=city)
+            else:
+                raise ValueError("Unsupported map.")
+        elif city == "auto":
             city, view, geo = self.detect(image)
         elif city in self.profiles:
             view, geo = self.aligners[city].align(image)

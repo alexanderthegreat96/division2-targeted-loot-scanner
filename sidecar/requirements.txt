@@ -7,3 +7,7 @@ resvg-py>=0.5
 # HTTP service
 fastapi>=0.115
 uvicorn[standard]>=0.34
+
+# Optional: learned localiser (enabled only when HYBRID_MODEL is set).
+# Imported lazily; the engine runs on SIFT alignment without it.
+onnxruntime>=1.17
