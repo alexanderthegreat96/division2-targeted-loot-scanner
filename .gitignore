@@ -11,4 +11,6 @@ sidecar/engine/data/.cache/
 .claude/
 ml/dataset/
 ml/runs/
+ml/results/
+sidecar/models/*.onnx
 *.zip

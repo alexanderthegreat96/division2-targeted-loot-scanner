@@ -55,6 +55,10 @@ services:
       dockerfile: ./Dockerfile.python
     environment:
       - LOG_LEVEL=INFO
+      # Learned localiser (detect + register -> canonical view, then the usual
+      # scorer). Baked into the image by Dockerfile.python; set empty to force
+      # SIFT alignment instead.
+      - HYBRID_MODEL=/app/models/best.onnx
     # Internal only: the api is the only caller and the endpoint is unauthenticated.
     expose:
       - "8820"
