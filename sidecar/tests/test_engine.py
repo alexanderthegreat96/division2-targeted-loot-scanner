@@ -25,9 +25,11 @@ def verdict(group, score, margin, *, name="item", faded=False, warnings=()):
 
 class RulesTest(unittest.TestCase):
     def test_brand_lead(self):
+        # A clear leader (big margin) is trusted down to score 0.62 with a
+        # margin of 0.12; below that margin or score it stays gated.
         for score, lead, expected in [
-            (.62, .18, "candidate"), (.6199, .18, "unknown"),
-            (.70, .1799, "unknown"), (.74, .08, "candidate"), (.74, .0799, "review"),
+            (.62, .12, "candidate"), (.62, .1199, "unknown"), (.6199, .12, "unknown"),
+            (.70, .1199, "unknown"), (.74, .08, "candidate"), (.74, .0799, "review"),
         ]:
             with self.subTest(score=score, lead=lead):
                 self.assertEqual(verdict("brandsets", score, lead)["status"], expected)
@@ -46,6 +48,13 @@ class RulesTest(unittest.TestCase):
     def test_distinct_gearsets(self):
         for name in ("emberengine", "fieldgeneral"):
             self.assertEqual(verdict("gearsets", .94, .20, name=name)["item_id"], name)
+
+    def test_gearset_clear_leader(self):
+        # Gearsets share the brandsets "clear leader" fallback: trusted down to
+        # 0.62 with a 0.12 margin, gated below either.
+        self.assertEqual(verdict("gearsets", .70, .12)["status"], "candidate")
+        self.assertEqual(verdict("gearsets", .70, .1199)["status"], "unknown")
+        self.assertEqual(verdict("gearsets", .6199, .12)["status"], "unknown")
 
     def test_uncertain_lock_forces_review(self):
         warnings, info = lock_flags({"found": False, "score": .75, "contrast": 100}, None)

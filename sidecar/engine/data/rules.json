@@ -1,6 +1,6 @@
 {
-  "brandsets": {"score": 0.74, "margin": 0.08, "clear": {"score": 0.62, "margin": 0.18}},
-  "gearsets": {"score": 0.76, "margin": 0.08},
+  "brandsets": {"score": 0.74, "margin": 0.08, "clear": {"score": 0.62, "margin": 0.12}},
+  "gearsets": {"score": 0.76, "margin": 0.08, "clear": {"score": 0.62, "margin": 0.12}},
   "gear": {"score": 0.80, "margin": 0.09},
   "weapons": {"score": 0.86, "margin": 0.07, "strong_score": 0.92, "strong_margin": 0.03,
               "faded": {"score": 0.72, "margin": 0.10}}
