@@ -52,6 +52,9 @@ class TiltProfile:
     taper: tuple[float, float]  # accepted top/bottom width ratio range (the tilt)
     zoom: tuple[float, float]  # screen zoom searched around the prior
     min_markers: int  # markers within POLISH_RADIUS needed to trust a fit
+    # Share of detected markers the fit must explain. Guards maps where only a
+    # few loot icons show: a loose fit cannot ignore most of what is on screen.
+    min_explained: float = 0.0
 
 
 # D.C.: calibrated from two native 3440x1440 screenshots (fitted shapes:
@@ -62,12 +65,21 @@ DC_PRIOR = (
     (0.00141236, 0.56074835, 89.8043963),
     (1.46e-06, -0.00035761, 1.0),
 )
-# Every map uses the same ultrawide camera, so the cities reuse the D.C. tilt
-# (taper) and only search their own zoom. Taper is unchanged by zoom; squash
-# scales with it. Widen ranges only with screenshots to back it.
+# The tilt is the camera the game uses while a location is selected (hovered),
+# and it is the same for every map, so the cities reuse the D.C. tilt (taper)
+# and only search their own zoom; squash scales with zoom, taper does not.
+# Observed hovered city zooms: Brooklyn 0.735 / 0.771, New York 0.843. With
+# nine locations a city may show only two or three loot icons, so cities
+# accept two markers but must explain most of what the detector found.
+# Widen ranges only with screenshots to back it.
+CITY_TILT = TiltProfile(DC_PRIOR, squash=(0.55, 1.20), taper=(0.52, 0.66),
+                        zoom=(0.65, 1.10), min_markers=2, min_explained=0.6)
 TILT: dict[str, TiltProfile] = {
     "dc": TiltProfile(DC_PRIOR, squash=(0.85, 1.20), taper=(0.52, 0.66),
                       zoom=(0.95, 1.05), min_markers=12),
+    "ny": CITY_TILT,
+    "bk": CITY_TILT,
+    "cp": CITY_TILT,
 }
 
 
@@ -142,10 +154,16 @@ class TiltLocator:
         fits = [f for c in cities if (f := self._fit_city(c, view, points, desc, markers))]
         if not fits:
             raise ValueError(
-                "Map not recognized. Use the full map at the default zoom "
-                "(for New York, Brooklyn and Central Park, the zoomed-in city map)."
+                "Map not recognized. Use the full map at the default zoom, "
+                "ideally with the cursor off the map icons so nothing is selected."
             )
-        best = max(fits, key=lambda f: f.markers)
+        fits.sort(key=lambda f: f.markers, reverse=True)
+        if len(fits) > 1 and fits[0].markers == fits[1].markers:
+            raise ValueError(
+                "Multiple maps matched. Choose the map, or move the cursor off "
+                "the map icons so nothing is selected."
+            )
+        best = fits[0]
         best.flat = Image.fromarray(
             cv.warpPerspective(
                 np.asarray(view), best.H, SIZE, flags=cv.INTER_CUBIC | cv.WARP_INVERSE_MAP
@@ -206,7 +224,7 @@ class TiltLocator:
         # extra loosely-snapped marker should not beat a tighter fit.
         top = max(f[0] for f in fits)
         count, _err, H = min((f for f in fits if f[0] >= 0.9 * top), key=lambda f: f[1])
-        if count < tilt.min_markers:
+        if count < tilt.min_markers or count < tilt.min_explained * len(markers[0]):
             return None
         return TiltFit(city, H, view, view, count, sift_inliers)
 

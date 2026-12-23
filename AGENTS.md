@@ -141,12 +141,12 @@ localiser toggle, and loot authoring live in `README.md`.
      dim blocks for geometry only.
    - **Ultrawide** (`images.is_ultrawide`): first the flat localisers, accepted
      only at reference geometry (`ScanEngine._near_reference`) - the zoomed-in city
-     maps stay flat. Otherwise **Tilt** (`tilt.py`): the full D.C. map uses a
-     tilted camera at 21:9+. Homography seeded from SIFT + the calibrated
+     maps stay flat. Otherwise **Tilt** (`tilt.py`): the camera tilts while a
+     location is selected (hovered); one shared tilt, per-shot zoom + shift. Homography seeded from SIFT + the calibrated
      `TILT[city].prior`, refined on detector markers (shift vote, zoom + shift
      fit, then full RANSAC refit), shape-checked against `TILT[city]` bounds. Area loot is
      scored on the flattened view; activities on the unwarped view at the
-     projected spot (they are upright billboards). Only calibrated maps (D.C.).
+     projected spot (they are upright billboards). Cities accept 2 markers but must explain `min_explained` of the detections.
 3. **Detect** (`auto`, `engine.py`): for SIFT, every map's alignment is attempted
    **in parallel** (OpenCV releases the GIL) and a **unique** match is required,
    else the shot is rejected — a correctness property, don't weaken it. For the

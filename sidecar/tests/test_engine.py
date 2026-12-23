@@ -120,10 +120,9 @@ class TiltTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Map not recognized"):
             locator.locate(Image.new("RGB", (2560, 1440)), "dc")
 
-    def test_untilted_map_gets_city_view_hint(self):
-        # Cities are scanned flat; reaching the tilt path means the overview
-        # map was captured instead of the zoomed-in city map.
-        with self.assertRaisesRegex(ValueError, "zoomed-in city map"):
+    def test_city_without_markers_rejected_with_hint(self):
+        # Cities share the hovered-camera tilt but need detected markers.
+        with self.assertRaisesRegex(ValueError, "nothing is selected"):
             self.engine.tilt.locate(Image.new("RGB", (2560, 1440)), "ny")
 
     def test_ultrawide_scan_reads_each_icon_type_correctly(self):

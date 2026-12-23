@@ -974,8 +974,9 @@ library ship with it. A scan is:
    The original RGB view is used for loot scoring either way.
    **Ultrawide** (21:9 to 32:9) shots are centre-cropped to 16:9. The zoomed-in
    city maps stay flat there and take the normal path (accepted only at the exact
-   reference geometry). The full D.C. map is drawn with a tilted camera, so
-   `tilt.py` fits a perspective transform instead: area loot icons are painted on
+   reference geometry). While a location is selected (hovered), the game tilts
+   the map camera, so `tilt.py` fits a perspective transform instead (same
+   camera for all maps; per-shot zoom and position): area loot icons are painted on
    the map and read from a flattened view; activity markers stay upright and are
    read in place at their projected position.
 3. **Score** — each location's patch is template-matched (masked normalized
