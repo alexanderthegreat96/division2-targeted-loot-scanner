@@ -7,6 +7,11 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
+- **Ultrawide screenshots (all maps).** 21:9 to 32:9 shots are centre-cropped to
+  the 16:9 HUD region. The zoomed-in city maps stay flat and scan as usual; the
+  full D.C. map is drawn with a tilted camera at those widths, so
+  `engine/tilt.py` locates it with a calibrated perspective fit refined on
+  detector markers. Area loot is read from a flattened view, activities in place.
 - **Learned localiser (hybrid scan path).** A YOLO marker detector
   (`sidecar/models/best.onnx`, CPU via `onnxruntime`) plus point-set
   registration now recognises the map and warps it into the canonical view —

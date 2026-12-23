@@ -966,12 +966,18 @@ Island) were mapped from in-game screenshots.
 The engine (`sidecar/engine/`) is self-contained — reference data and the icon
 library ship with it. A scan is:
 
-1. **Decode & validate** — single-frame 16:9, ≥1280×720, ≤24 MiB.
+1. **Decode & validate** — single frame, 16:9 up to 32:9 (wider shots are centre-cropped to 16:9), ≥1280×720 after cropping, ≤24 MiB.
 2. **Localise** — recognise the map and warp it into a 2048×1152 canonical view.
    Two interchangeable paths produce the same canonical view (see
    [Localisation: hybrid vs. classic SIFT](#localisation-hybrid-vs-classic-sift)):
    the **learned localiser** (default) or **classic SIFT** landmark matching.
    The original RGB view is used for loot scoring either way.
+   **Ultrawide** (21:9 to 32:9) shots are centre-cropped to 16:9. The zoomed-in
+   city maps stay flat there and take the normal path (accepted only at the exact
+   reference geometry). The full D.C. map is drawn with a tilted camera, so
+   `tilt.py` fits a perspective transform instead: area loot icons are painted on
+   the map and read from a flattened view; activity markers stay upright and are
+   read in place at their projected position.
 3. **Score** — each location's patch is template-matched (masked normalized
    cross-correlation) against the icon bank, scaled by local contrast, ranked,
    and turned into a verdict. A clear mission padlock is masked. A doubtful

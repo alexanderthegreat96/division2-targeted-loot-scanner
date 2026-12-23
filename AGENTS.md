@@ -128,7 +128,7 @@ localiser toggle, and loot authoring live in `README.md`.
 
 ## Scanning pipeline (how a scan works)
 
-1. **Decode + validate** (`images.py`): single-frame 16:9, ≥1280×720, ≤25 MiB,
+1. **Decode + validate** (`images.py`): single frame, 16:9 up to 32:9 (ultrawide centre-cropped to 16:9), ≥1280×720 after crop, ≤25 MiB,
    ≤9.5 MP. User-facing error messages on rejection.
 2. **Localise** → canonical 2048×1152 view. Two interchangeable paths feed the
    **same** scorer and produce the **same** result shape:
@@ -139,6 +139,14 @@ localiser toggle, and loot authoring live in `README.md`.
      similarity transform → warp. D.C. strict/single-scale; city maps retry
      zoom levels, mask out loot icons (`color_mask`), Central Park brightens
      dim blocks for geometry only.
+   - **Ultrawide** (`images.is_ultrawide`): first the flat localisers, accepted
+     only at reference geometry (`ScanEngine._near_reference`) - the zoomed-in city
+     maps stay flat. Otherwise **Tilt** (`tilt.py`): the full D.C. map uses a
+     tilted camera at 21:9+. Homography seeded from SIFT + the calibrated
+     `TILT[city].prior`, refined on detector markers (shift vote, zoom + shift
+     fit, then full RANSAC refit), shape-checked against `TILT[city]` bounds. Area loot is
+     scored on the flattened view; activities on the unwarped view at the
+     projected spot (they are upright billboards). Only calibrated maps (D.C.).
 3. **Detect** (`auto`, `engine.py`): for SIFT, every map's alignment is attempted
    **in parallel** (OpenCV releases the GIL) and a **unique** match is required,
    else the shot is rejected — a correctness property, don't weaken it. For the
